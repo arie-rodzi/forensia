@@ -1,0 +1,5 @@
+{% extends "investigations/base.html" %}{% block title %}Audit trail{% endblock %}{% block content %}
+<h1>Audit trail</h1><p class="sub">Every action on this case is recorded (chain of custody).</p>
+<div class="card" style="padding:0"><table><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr>
+{% for a in log %}<tr><td class="small">{{ a.at|date:"d/m/Y H:i:s" }}</td><td>{{ a.user }}</td><td>{{ a.action }}</td><td class="small">{{ a.detail }}</td></tr>{% endfor %}
+</table></div>{% endblock %}

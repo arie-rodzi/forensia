@@ -1,0 +1,24 @@
+Entity_1,Entity_1_Type,Relationship,Entity_2,Entity_2_Type,Source,Confidence,Notes
+ALPHA NUSANTARA SDN BHD,Company,director,ANDIKA PRATAMA,Person,SSM-01,Verified,Company registry
+ALPHA NUSANTARA SDN BHD,Company,shareholder_55pct,ANDIKA PRATAMA,Person,SSM-01,Verified,Company registry
+ALPHA NUSANTARA SDN BHD,Company,shareholder_15pct,CITRA LESTARI,Person,SSM-01,Verified,Company registry
+BETA KONSULTAN UTAMA SDN BHD,Company,director,BIMA SANTOSO,Person,SSM-02,Verified,Company registry
+BETA KONSULTAN UTAMA SDN BHD,Company,shareholder_70pct,CITRA LESTARI,Person,SSM-02,Verified,Company registry
+BETA KONSULTAN UTAMA SDN BHD,Company,shareholder_30pct,BIMA SANTOSO,Person,SSM-02,Verified,Company registry
+ALPHA NUSANTARA SDN BHD,Company,registered_at,"MENARA CAKRAWALA LEVEL 12, JALAN SULTAN ISMAIL, KUALA LUMPUR",Location,SSM-01,Verified,Registered office
+BETA KONSULTAN UTAMA SDN BHD,Company,registered_at,"MENARA CAKRAWALA LEVEL 12, JALAN SULTAN ISMAIL, KUALA LUMPUR",Location,SSM-02,Verified,Registered office
+GAMMA ADVISORY SDN BHD,Company,director,RATNA DEWI,Person,SSM-03,Verified,Company registry
+GAMMA ADVISORY SDN BHD,Company,registered_at,"WISMA SENTRA LEVEL 8, JALAN TUN RAZAK, KUALA LUMPUR",Location,SSM-03,Verified,Registered office
+ORION HOLDING SDN BHD,Company,registered_at,"WISMA SENTRA LEVEL 8, JALAN TUN RAZAK, KUALA LUMPUR",Location,SSM-04,Verified,Registered office
+BETA KONSULTAN UTAMA SDN BHD,Company,uses_phone,+60-3-5558810,Phone Number,OSINT-02,Corroborated,Invoice footer
+VENDOR X EQUIPMENT SDN BHD,Company,uses_phone,+60-3-5558810,Phone Number,OSINT-03,Corroborated,Invoice footer
+ANDIKA PRATAMA,Person,spouse_of,CITRA LESTARI,Person,KYC-01,Verified,KYC file
+CITRA LESTARI,Person,uses_phone,+60-13-7778899,Phone Number,KYC-02,Verified,Bank KYC
+CITRA LESTARI,Person,lives_at,"NO 12 JALAN SS2/24, PETALING JAYA, SELANGOR",Location,KYC-02,Verified,Bank KYC
+ANDIKA PRATAMA,Person,lives_at,"NO 12 JALAN SS2/24, PETALING JAYA, SELANGOR",Location,KYC-01,Verified,Bank KYC
+BIMA SANTOSO,Person,lives_at,"JALAN MELAWATI 3, TAMAN MELAWATI, KUALA LUMPUR",Location,KYC-03,Corroborated,Utility bill
+DELTA RESOURCES SDN BHD,Company,registered_at,"JALAN SULTAN IDRIS SHAH, IPOH, PERAK",Location,SSM-05,Verified,Registered office
+KAPPA TEKNOLOGI SERVIS SDN BHD,Company,registered_at,"JALAN WONG AH FOOK, JOHOR BAHRU, JOHOR",Location,SSM-06,Verified,Registered office
+MEGA INFRASTRUKTUR BHD,Company,registered_at,"PRESINT 2, PUTRAJAYA",Location,SSM-07,Verified,Registered office
+VENDOR X EQUIPMENT SDN BHD,Company,registered_at,"JALAN KLANG LAMA, KUALA LUMPUR",Location,SSM-08,Verified,Registered office
+DIMAS ADITYA,Person,former_employee_of,BETA KONSULTAN UTAMA SDN BHD,Company,OSINT-04,Unverified,Public profile

@@ -1,0 +1,16 @@
+{% extends "investigations/base.html" %}{% block title %}Audit{% endblock %}{% block content %}
+<h1>FORENSIA Audit — forensic accounting &amp; audit trail</h1>
+<p class="sub">Each bank statement is reconciled: opening balance + credits − debits must equal the closing balance; rows that fail the running-balance check are listed for manual review.</p>
+<div class="card" style="padding:0;overflow:auto"><table>
+<tr><th>Account holder</th><th>Bank / account</th><th class="r">Opening</th><th class="r">Credits</th><th class="r">Debits</th><th class="r">Closing (stated)</th><th class="r">Closing (computed)</th><th class="r">Difference</th><th class="r">Cash out</th><th>Rows</th></tr>
+{% for r in recs %}<tr><td><a href="{% url 'document' case.pk r.d.pk %}"><b>{{ r.d.holder.name }}</b></a></td><td class="small">{{ r.d.bank }}<br>{{ r.d.account_no }}</td>
+<td class="r">{{ r.d.opening_balance|floatformat:2 }}</td><td class="r">{{ r.cr|floatformat:2 }}</td><td class="r">{{ r.dr|floatformat:2 }}</td>
+<td class="r">{{ r.d.closing_balance|floatformat:2 }}</td><td class="r">{{ r.computed|floatformat:2 }}</td>
+<td class="r">{% if r.diff %}<span class="b High">{{ r.diff|floatformat:2 }}</span>{% else %}<span class="b ok">0.00</span>{% endif %}</td>
+<td class="r">{{ r.cash|floatformat:2 }}<div class="small mut">{{ r.cash_pct|floatformat:0 }}% of credits</div></td>
+<td class="small">{{ r.d.rows_verified }}/{{ r.n }} verified{% if r.fails %}<details><summary>{{ r.fails|length }} to review</summary>{% for t in r.fails %}<div>#{{ t.seq }} {{ t.date|date:"d/m" }} · {{ t.note }}</div>{% endfor %}</details>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="10" class="mut">No bank statements in this case.</td></tr>{% endfor %}</table></div>
+<h2>Audit trail (chain of custody)</h2><p class="sub">Every action on this case is recorded.</p>
+<div class="card" style="padding:0"><table><tr><th>Time</th><th>User</th><th>Action</th><th>Detail</th></tr>
+{% for a in log %}<tr><td class="small">{{ a.at|date:"d/m/Y H:i:s" }}</td><td>{{ a.user }}</td><td>{{ a.action }}</td><td class="small">{{ a.detail }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

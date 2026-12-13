@@ -1,0 +1,15 @@
+{% extends "investigations/base.html" %}{% load fs_extras %}{% block title %}Evidence{% endblock %}{% block content %}
+<h1>FORENSIA Evidence — exhibit register</h1>
+<p class="sub">Every uploaded document is an exhibit with a SHA-256 fingerprint taken at upload. Re-verify at any time to show the files have not changed (chain of custody).</p>
+<form method="post" style="margin-bottom:10px">{% csrf_token %}<button class="btn" name="verify" value="1">Verify integrity of all exhibits</button>
+<a class="btn l" href="?format=csv">Download exhibit register (CSV)</a></form>
+<div class="card" style="padding:0;overflow:auto"><table>
+<tr><th>Exhibit</th><th>Document</th><th>Type</th><th>Holder / complainant</th><th>SHA-256</th><th>Uploaded</th>{% if checked %}<th>Integrity</th>{% endif %}</tr>
+{% for ex, d, ok in docs %}<tr><td><b>{{ ex }}</b></td><td><a href="{% url 'document' case.pk d.pk %}">{{ d.filename }}</a></td><td class="small">{{ d.get_kind_display|t:LANG }}</td>
+<td class="small">{{ d.holder.name|default:"—" }}</td><td class="small" style="font-family:monospace;word-break:break-all;max-width:260px">{{ d.sha256 }}</td>
+<td class="small">{{ d.uploaded|date:"d/m/Y H:i" }}<br>{{ d.uploaded_by.username }}</td>
+{% if checked %}<td>{% if ok is True %}<span class="b ok">✓ intact</span>{% elif ok is False %}<span class="b High">✗ changed</span>{% else %}<span class="b Medium">file missing</span>{% endif %}</td>{% endif %}</tr>{% endfor %}</table></div>
+<h2>Findings ↔ exhibits</h2><p class="sub">Which exhibits support each detected pattern.</p>
+<div class="card" style="padding:0"><table><tr><th>Pattern</th><th>Level</th><th>μ</th><th>Supporting exhibits</th></tr>
+{% for x in fmap %}<tr><td><b>{{ x.f.pattern|t:LANG }}</b><div class="small mut">{{ x.f.evidence|t:LANG|truncatechars:140 }}</div></td><td><span class="b {{ x.f.level }}">{{ x.f.level|t:LANG }}</span></td><td class="mu">{{ x.f.mu }}</td><td>{{ x.exhibits|join:", "|default:"— (identifier-based)" }}</td></tr>{% endfor %}</table></div>
+{% endblock %}

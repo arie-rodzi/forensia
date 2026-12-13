@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use FORENSIA, please cite the software paper and this software."
+title: "FORENSIA: Integrated Financial Forensics and Investigative Intelligence System"
+version: 1.0.0
+date-released: 2026-12-13
+license: MIT
+repository-code: "https://github.com/OWNER/forensia"
+authors:
+  - family-names: "Md Rodzi"
+    given-names: "Zahari"
+    affiliation: "Universiti Teknologi MARA (UiTM)"
+keywords: [financial forensics, money laundering, social network analysis, fuzzy logic, fuzzy TOPSIS, digital evidence]

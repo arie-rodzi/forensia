@@ -1,0 +1,7 @@
+{% extends "investigations/base.html" %}{% block title %}Sign in{% endblock %}{% block content %}
+<div class="card" style="max-width:380px;margin:60px auto">
+<h1>FOREN<span style="color:var(--acc)">SIA</span></h1><p class="sub" style="margin-bottom:2px">Integrated Financial Forensics and Investigative Intelligence System</p><p class="small" style="color:var(--acc);margin:0 0 14px"><i>Trace. Connect. Investigate.</i></p>
+<form method="post">{% csrf_token %}{% if form.errors %}<div class="msg error">Incorrect username or password.</div>{% endif %}
+<label>Username</label><input name="username" autofocus required>
+<label>Password</label><input type="password" name="password" required>
+<p><button class="btn" style="width:100%">Sign in</button></p></form></div>{% endblock %}

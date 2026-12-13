@@ -1,0 +1,39 @@
+{% extends "investigations/base.html" %}{% block title %}{{ doc.filename }}{% endblock %}{% block content %}
+{% if doc.kind == 'report' %}
+<h1>Police report {{ doc.report_no }}</h1>
+<p class="sub">Complainant: <b>{{ doc.holder.name }}</b> · {{ doc.date_from|date:"d/m/Y" }} · {{ doc.filename }}</p>
+{% if doc.log %}<div class="card small" style="margin-bottom:12px">{% for l in doc.log %}<div>⚠ {{ l }}</div>{% endfor %}</div>{% endif %}
+<div class="grid g2"><div>
+<h2>Claimed transfers <span class="small mut">(μ starts low: an unverified claim until matched to a bank statement)</span></h2>
+<div class="card" style="padding:0"><table><tr><th>Date</th><th>To</th><th class="r">Amount (RM)</th><th>Bank / account</th><th>μ</th></tr>
+{% for t in tx %}<tr><td class="small">{{ t.date|date:"d/m/Y" }}</td><td><b>{{ t.receiver.name }}</b></td><td class="r">{{ t.debit|floatformat:2 }}</td><td class="small">{{ t.note }}</td><td class="mu">{{ t.mu }}</td></tr>
+{% empty %}<tr><td colspan="5" class="mut">None found.</td></tr>{% endfor %}</table></div>
+<h2>Named parties</h2><div class="card" style="padding:0"><table><tr><th>Role</th><th>Entity</th><th>Identifiers</th><th>Excerpt</th></tr>
+{% for m in mentions %}<tr><td>{{ m.get_role_display }}</td><td><b>{{ m.entity.name }}</b></td>
+<td class="small">{% for k,v in m.entity.identifiers.items %}{% if v %}{{ k }}: {{ v|join:", " }}<br>{% endif %}{% endfor %}</td><td class="small mut">{{ m.excerpt|truncatechars:140 }}</td></tr>{% endfor %}</table></div></div>
+<div><h2>Report text</h2><div class="card small" style="white-space:pre-wrap;max-height:70vh;overflow:auto">{{ doc.text }}</div></div></div>
+{% elif doc.kind == 'relations' or doc.kind == 'cdr' %}
+<h1>{{ doc.get_kind_display }} — {{ doc.filename }}</h1><p class="sub">{{ links|length }} links{% if doc.date_from %} · {{ doc.date_from|date:"d/m/Y" }} – {{ doc.date_to|date:"d/m/Y" }}{% endif %}</p>
+{% if doc.log %}<div class="card small" style="margin-bottom:12px">{% for l in doc.log %}<div>⚠ {{ l }}</div>{% endfor %}</div>{% endif %}
+<div class="card" style="padding:0;max-height:72vh;overflow:auto"><table><tr><th>From</th><th>Relationship</th><th>To</th><th>Detail</th><th>Source / note</th><th>μ</th></tr>
+{% for l in links %}<tr><td><b>{{ l.source.name }}</b></td><td>{{ l.get_kind_display }}</td><td><b>{{ l.target.name }}</b></td><td class="small">{{ l.label }}</td><td class="small mut">{{ l.note }}</td><td class="mu">{{ l.mu }}</td></tr>{% endfor %}</table></div>
+{% elif doc.kind == 'edgelist' %}
+<h1>Transfer list — {{ doc.filename }}</h1><p class="sub">{{ tx|length }} transfers · {{ doc.date_from|date:"d/m/Y" }} – {{ doc.date_to|date:"d/m/Y" }}</p>
+<div class="card" style="padding:0;max-height:72vh;overflow:auto"><table><tr><th>#</th><th>Date</th><th>From</th><th>To</th><th class="r">Amount</th><th>Description</th><th>μ</th></tr>
+{% for t in tx %}<tr><td class="mut">{{ t.seq }}</td><td class="small">{{ t.date|date:"d/m/Y" }}</td><td>{{ t.sender.name }}</td><td>{{ t.receiver.name }}</td><td class="r">{{ t.debit|floatformat:2 }}</td><td class="small">{{ t.description }}</td><td class="mu">{{ t.mu }}</td></tr>{% endfor %}</table></div>
+{% else %}
+<h1>{{ doc.holder.name }} — {{ doc.bank }}</h1>
+<p class="sub">Account {{ doc.account_no|default:"?" }} · {{ doc.date_from|date:"d/m/Y" }} – {{ doc.date_to|date:"d/m/Y" }} ·
+Opening RM {{ doc.opening_balance|floatformat:2 }} · closing RM {{ doc.closing_balance|floatformat:2 }} · <span class="b {{ doc.status }}">{{ doc.get_status_display }}</span></p>
+{% if doc.log %}<div class="card small" style="margin-bottom:12px">{% for l in doc.log %}<div>⚠ {{ l }}</div>{% endfor %}</div>{% endif %}
+<div class="card" style="padding:0;max-height:70vh;overflow:auto"><table>
+<tr><th>#</th><th>Date</th><th>Description</th><th class="r">Debit</th><th class="r">Credit</th><th class="r">Balance</th><th>Channel</th><th>Counterparty</th><th>Balance ✓</th><th>μ</th></tr>
+{% for t in tx %}<tr{% if t.data_score < 0.5 %} style="background:#fff1f2"{% endif %}><td class="mut">{{ t.seq }}</td><td class="small">{{ t.date|date:"d/m/Y" }}</td>
+<td class="small">{{ t.description }}{% if t.note %}<div class="mut">↳ {{ t.note }}</div>{% endif %}</td>
+<td class="r">{% if t.debit %}{{ t.debit|floatformat:2 }}{% endif %}</td><td class="r">{% if t.credit %}{{ t.credit|floatformat:2 }}{% endif %}</td>
+<td class="r">{{ t.balance|floatformat:2 }}</td><td class="small">{{ t.channel }}</td>
+<td class="small">{{ t.counterparty.name|default:"—" }}{% if t.counterparty.needs_review %} <span class="b Medium">review</span>{% endif %}</td>
+<td class="mu">{{ t.data_score }}</td><td class="mu">{{ t.mu }}</td></tr>{% endfor %}</table></div>
+{% endif %}
+<form method="post" style="margin-top:14px" onsubmit="return confirm('Delete this document and all its transactions?')">{% csrf_token %}
+<button class="btn d" name="delete" value="1">Delete document</button></form>{% endblock %}

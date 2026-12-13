@@ -1,0 +1,36 @@
+{% extends "investigations/base.html" %}{% load fs_extras %}{% block title %}{{ case.name }}{% endblock %}{% block content %}
+<h1>{{ case.name }}</h1><p class="sub">{{ case.reference }}{% if case.reference %} · {% endif %}{{ case.description }}</p>
+<div class="grid g4">
+<div class="card kpi"><div class="l">Documents</div><div class="n">{{ s.documents }}</div><div class="small mut">{{ s.statements }} statements · {{ s.reports }} police reports</div></div>
+<div class="card kpi"><div class="l">Balance-verified rows</div><div class="n">{% if s.transactions %}{% widthratio s.verified s.transactions 100 %}%{% else %}–{% endif %}</div><div class="small mut">{{ s.verified }} / {{ s.transactions }} statement rows</div></div>
+<div class="card kpi"><div class="l">Network</div><div class="n">{{ s.entities }}</div><div class="small mut">entities · {{ s.edges }} flows ({{ s.corroborated }} corroborated by ≥2 documents)</div></div>
+<div class="card kpi"><div class="l">High-level patterns</div><div class="n" style="color:var(--red)">{{ s.high }}</div><div class="small mut">of {{ res.findings|length }} findings · {{ s.review }} entities to review</div></div>
+</div>
+<div class="grid g2" style="margin-top:14px">
+<div><h2>Documents</h2><div class="card" style="padding:0"><table>
+<tr><th>Holder / complainant</th><th>Type</th><th>Bank / ref.</th><th>Period</th><th class="r">Rows</th><th>Status</th></tr>
+{% for d in documents %}<tr><td><a href="{% url 'document' case.pk d.pk %}"><b>{{ d.holder.name|default:"—" }}</b></a><div class="small mut">{{ d.filename|truncatechars:40 }}</div></td>
+<td class="small">{{ d.get_kind_display }}</td>
+<td class="small">{% if d.kind == 'report' %}{{ d.report_no|default:"—" }}{% else %}{{ d.bank }}<div class="mut">{{ d.account_no }}</div>{% endif %}</td>
+<td class="small">{{ d.date_from|date:"d/m/Y" }}{% if d.date_to != d.date_from %} – {{ d.date_to|date:"d/m/Y" }}{% endif %}</td>
+<td class="r">{{ d.transactions.count }}</td><td><span class="b {{ d.status }}">{{ d.get_status_display }}</span>{% if d.rows_failed %}<div class="small mut">{{ d.rows_failed }} rows failed</div>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="6" class="mut">No documents yet.</td></tr>{% endfor %}</table></div>
+<h2>Top findings</h2><div class="card" style="padding:0"><table><tr><th>Pattern</th><th>Entities</th><th>μ</th><th>Level</th></tr>
+{% for f in res.findings|slice:":8" %}<tr><td><b>{{ f.pattern|t:LANG }}</b><div class="small mut">{{ f.evidence|t:LANG|truncatechars:130 }}</div></td><td class="small">{{ f.entity_names|truncatechars:60 }}</td>
+<td class="mu">{{ f.mu }}</td><td><span class="b {{ f.level }}">{{ f.level|t:LANG }}</span></td></tr>
+{% empty %}<tr><td colspan="4" class="mut">No patterns detected.</td></tr>{% endfor %}</table></div>
+<p class="small"><a class="btn l" href="{% url 'export' case.pk 'pdf' %}">Download full report (PDF)</a></p>{% if res.findings|length > 8 %}<p><a href="{% url 'findings' case.pk %}">See all {{ res.findings|length }} findings →</a></p>{% endif %}</div>
+<div><h2>Upload documents</h2><div class="card"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div class="drop"><input type="file" name="file" multiple accept=".pdf,.csv,.xlsx,.docx,.txt" required style="border:0;background:none">
+<div class="small mut" style="margin-top:6px">Bank statements (PDF/CSV/XLSX), transfer lists, relationship lists (Maltego/registry) and call records (CSV/XLSX), police reports (PDF/DOCX/TXT) · max 20 MB each</div></div>
+<label>Document type</label><select name="kind"><option value="auto">Detect automatically</option><option value="statement">Bank statement</option><option value="edgelist">Transfer list (Source → Target)</option><option value="report">Police report</option><option value="relations">Relationship list (Entity_1 – Relationship – Entity_2)</option><option value="cdr">Call records (caller – callee)</option></select>
+<label>Account holder name (optional — if it cannot be read from the statement)</label><input name="holder_name">
+<p><button class="btn">Upload &amp; analyse</button></p></form>
+<p class="small mut">Every statement row is checked against the <b>running balance</b> (previous balance + credit − debit = balance). Original files are kept with a SHA-256 fingerprint for evidential integrity.</p></div>
+<h2>Reports &amp; export</h2><div class="card"><a class="btn" href="{% url 'export' case.pk 'pdf' %}">PDF report</a>
+<a class="btn" href="{% url 'export' case.pk 'docx' %}">Word report</a>
+<a class="btn l" href="{% url 'export' case.pk 'xlsx' %}">Excel data</a>
+<a class="btn l" href="{% url 'export' case.pk 'edges' %}">Edge list CSV (i2 / Gephi)</a></div>
+<h2>Analysis settings</h2><div class="card"><form method="post">{% csrf_token %}<input type="hidden" name="save_settings" value="1">
+{% for f in form %}<label>{{ f.label }}</label>{{ f }}{% endfor %}<p><button class="btn l">Save</button></p></form></div></div></div>
+{% endblock %}

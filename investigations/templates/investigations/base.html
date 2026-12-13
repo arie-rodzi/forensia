@@ -1,0 +1,49 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}FORENSIA{% endblock %} · FORENSIA</title>
+<style>
+:root{--navy:#0b1324;--navy2:#14203a;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f6f7fb;--acc:#0ea5a4;--red:#dc2626;--amb:#d97706;--ok:#059669}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+a{color:#0f766e;text-decoration:none}a:hover{text-decoration:underline}
+.top{background:var(--navy);color:#fff;display:flex;align-items:center;gap:22px;padding:0 24px;height:56px}
+.brand{font-weight:700;font-size:18px;letter-spacing:.2px;color:#fff}.brand span{color:var(--acc)}
+.top nav a{color:#cbd5e1;margin-right:16px;font-size:13px}.top nav a.on,.top nav a:hover{color:#fff;text-decoration:none}
+.top .u{margin-left:auto;color:#94a3b8;font-size:13px}.top .lang a{color:#94a3b8}.top .lang a:hover{color:#fff}.top .u form{display:inline}.top .u button{background:none;border:0;color:#94a3b8;cursor:pointer}
+main{max-width:1320px;margin:0 auto;padding:24px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 10px}.sub{color:var(--mut);margin:0 0 18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,1fr)}.g2{grid-template-columns:1.3fr 1fr}
+.kpi .n{font-size:28px;font-weight:700}.kpi .l{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;background:#f8fafc;position:sticky;top:0}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.High,.failed{background:#fee2e2;color:#991b1b}.Medium,.partial{background:#fef3c7;color:#92400e}.Low{background:#e0f2fe;color:#075985}.ok,.na{background:#d1fae5;color:#065f46}
+.btn{display:inline-block;background:var(--ink);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;font-size:13px}
+.btn:hover{background:#1e293b;text-decoration:none}.btn.l{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.d{background:var(--red)}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid #cbd5e1;border-radius:7px;width:100%}
+label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
+.msg{padding:10px 14px;border-radius:8px;margin-bottom:8px}.msg.success{background:#d1fae5}.msg.error{background:#fee2e2}
+.mu{font-variant-numeric:tabular-nums;font-weight:600}.mut{color:var(--mut)}.small{font-size:12px}
+.bar{height:6px;background:#e2e8f0;border-radius:3px;overflow:hidden;width:70px;display:inline-block;vertical-align:middle}.bar i{display:block;height:100%;background:var(--acc)}
+.tabs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0}.tabs a{padding:7px 12px;border-radius:7px;background:#fff;border:1px solid var(--line);color:var(--ink)}.tabs a.on{background:var(--ink);color:#fff}
+.drop{border:2px dashed #94a3b8;border-radius:10px;padding:22px;text-align:center;background:#f8fafc}
+@media(max-width:900px){.g4,.g2{grid-template-columns:1fr 1fr}}
+</style>{% block head %}{% endblock %}</head><body>
+<div class="top"><a class="brand" href="{% url 'case_list' %}">FOREN<span>SIA</span></a>
+{% if user.is_authenticated %}<nav><a href="{% url 'case_list' %}">Cases</a><a href="{% if LANG == 'ms' %}{% static 'investigations/FORENSIA_Manual_Pengiraan_BM.pdf' %}{% elif LANG == 'id' %}{% static 'investigations/FORENSIA_Manual_Perhitungan_ID.pdf' %}{% else %}{% static 'investigations/FORENSIA_Calculation_Manual_EN.pdf' %}{% endif %}" target="_blank">Manual</a><a href="{% url 'eval_tasks' %}">Evaluation tasks</a><a href="{% url 'feedback' %}">Give feedback</a>{% if user.is_staff %}<a href="{% url 'feedback_export' %}">Results (CSV)</a><a href="/admin/">Admin</a>{% endif %}</nav>
+<div class="u"><span class="lang" data-notr><a href="#" onclick="fsSetLang('en');return false">EN</a> | <a href="#" onclick="fsSetLang('ms');return false">BM</a> | <a href="#" onclick="fsSetLang('id');return false">ID</a></span> &nbsp; {{ user.get_full_name|default:user.username }} · <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form></div>{% endif %}
+{% if not user.is_authenticated %}<div class="u"><span class="lang" data-notr><a href="#" onclick="fsSetLang('en');return false">EN</a> | <a href="#" onclick="fsSetLang('ms');return false">BM</a> | <a href="#" onclick="fsSetLang('id');return false">ID</a></span></div>{% endif %}</div>
+<main>{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% if case %}<div class="tabs">{% with u=request.resolver_match.url_name %}
+<a href="{% url 'case' case.pk %}" class="{% if u == 'case' or u == 'document' %}on{% endif %}"><b>Trace</b> <span class="small">· money flows</span></a>
+<a href="{% url 'graph' case.pk %}" class="{% if u == 'graph' or u == 'entities' %}on{% endif %}"><b>Network</b> <span class="small">· graph &amp; entities</span></a>
+<a href="{% url 'risk' case.pk %}" class="{% if u == 'risk' or u == 'findings' %}on{% endif %}"><b>Risk</b> <span class="small">· patterns &amp; priorities</span></a>
+<a href="{% url 'audit' case.pk %}" class="{% if u == 'audit' %}on{% endif %}"><b>Audit</b> <span class="small">· reconciliation</span></a>
+<a href="{% url 'evidence' case.pk %}" class="{% if u == 'evidence' %}on{% endif %}"><b>Evidence</b> <span class="small">· exhibits</span></a>
+<a href="{% url 'legal' case.pk %}" class="{% if u == 'legal' %}on{% endif %}"><b>Legal</b> <span class="small">· offences</span></a>{% endwith %}
+<span style="margin-left:auto;display:flex;gap:6px">{% with u=request.resolver_match.url_name %}{% if u == 'graph' or u == 'entities' %}<a class="btn l" href="{% url 'entities' case.pk %}">Entities list</a>{% endif %}{% if u == 'risk' or u == 'findings' %}<a class="btn l" href="{% url 'findings' case.pk %}">Detected patterns</a>{% endif %}{% endwith %}<a class="btn" style="background:#991b1b;color:#fff" href="{% url 'export' case.pk 'pdf' %}">⬇ PDF report</a>
+<a class="btn" style="background:#1d4ed8;color:#fff" href="{% url 'export' case.pk 'docx' %}">⬇ Word report</a></span></div>{% endif %}
+{% block content %}{% endblock %}</main>
+<footer style="text-align:center;color:#94a3b8;font-size:11px;padding:18px">FORENSIA — Integrated Financial Forensics and Investigative Intelligence System · <i>Trace. Connect. Investigate.</i> · Powered by FORENSIA</footer>
+<script src="{% static 'investigations/i18n.js' %}" data-dict="{% static 'investigations/i18n.json' %}"></script></body></html>

@@ -1,0 +1,17 @@
+{% extends "investigations/base.html" %}{% load fs_extras %}{% block title %}Risk{% endblock %}{% block content %}
+<h1>FORENSIA Risk — review priorities</h1>
+<p class="sub">Entities are ranked with <b>fuzzy TOPSIS</b>: eight explainable indicators, each weighted by a linguistic importance (triangular fuzzy numbers). Change the importance below to test how sensitive the ranking is. Scores support professional judgement; they are not proof.</p>
+<div class="grid g2" style="grid-template-columns:1fr 330px">
+<div class="card" style="padding:0;overflow:auto"><table>
+<tr><th>#</th><th>Entity</th><th class="r">Priority score (CC)</th><th>Tier</th><th>Main drivers</th><th>Suggested next steps</th></tr>
+{% for r in table %}<tr><td class="mut">{{ forloop.counter }}</td><td><b>{{ r.e.name }}</b><div class="small mut">{{ r.e.get_kind_display|t:LANG }}{% if r.e.has_statement %} · {{ "statement"|t:LANG }}{% endif %}</div></td>
+<td class="r"><span class="mu">{{ r.cc }}</span><div class="bar"><i style="width:{% widthratio r.cc 1 100 %}%"></i></div></td>
+<td><span class="b {% if r.tier == 'Priority 1' %}High{% elif r.tier == 'Priority 2' %}Medium{% else %}Low{% endif %}">{{ r.tier|t:LANG }}</span></td>
+<td class="small">{% for d in r.drivers %}{{ d|t:LANG }}{% if not forloop.last %}, {% endif %}{% endfor %}</td><td class="small">{% for a in r.actions %}• {{ a|t:LANG }}<br>{% endfor %}</td></tr>
+{% empty %}<tr><td colspan="6" class="mut">No entities to rank yet.</td></tr>{% endfor %}</table></div>
+<div><form class="card" method="get"><b>Criterion importance</b>
+{% for k, label, d, help in criteria %}<label title="{{ help }}">{{ label }}</label><select name="{{ k }}">{% for code, l in levels %}<option value="{{ code }}" {% if imp|get_item:k == code %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>{% endfor %}
+<p><button class="btn">Recalculate</button> <a class="btn l" href="?">Defaults</a></p>
+<p class="small mut">{{ n }} entities ranked. Review priority: Priority 1 CC ≥ 0.45 · Priority 2 0.30–0.45 · Priority 3 &lt; 0.30. A higher score means the records warrant earlier review — it is not a finding against the entity.</p></form>
+<div class="card small"><b>Method</b><br>Indicators are vector-normalised, multiplied by the fuzzy weights, and compared with the fuzzy positive and negative ideal solutions (vertex distance). CC = d⁻ / (d⁺ + d⁻). See <a href="{% url 'findings' case.pk %}">detected patterns</a> for the evidence behind the pattern-severity indicator.</div></div></div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "investigations/base.html" %}{% block title %}Evaluation form{% endblock %}{% block content %}
+<h1>Expert evaluation form</h1>
+<p class="sub">About 10 minutes. Your answers are used for research on forensic analysis software and reported only in aggregate.{% if done %} You have already submitted {{ done }} response{{ done|pluralize }}.{% endif %}</p>
+<form method="post">{% csrf_token %}
+<div class="card" style="margin-bottom:12px"><b>Consent</b>
+<label style="color:var(--ink)"><input type="checkbox" name="consent" value="1" style="width:auto"> I agree to take part voluntarily and for my anonymised answers to be used in research publications. I may withdraw before publication by contacting the researcher.</label></div>
+<div class="card" style="margin-bottom:12px"><b>About you</b>
+<div class="grid" style="grid-template-columns:2fr 1fr 2fr;gap:10px">
+<div><label>Role / position</label><input name="role" placeholder="e.g. forensic accountant, investigating officer"></div>
+<div><label>Years of experience</label><input name="years" type="number" min="0" max="60"></div>
+<div><label>Tools you use today</label><input name="tools" placeholder="e.g. i2 ANB, Excel, Maltego"></div></div></div>
+<div class="card" style="margin-bottom:12px"><b>Usability (System Usability Scale)</b>
+<table class="small" style="margin-top:8px"><tr><th></th>{% for v,l in likert %}<th style="text-align:center">{{ l }}</th>{% endfor %}</tr>
+{% for i, text in items %}<tr><td>{{ forloop.counter }}. {{ text }}</td>{% for v,l in likert %}<td style="text-align:center"><input type="radio" name="sus{{ i }}" value="{{ v }}" required style="width:auto"></td>{% endfor %}</tr>{% endfor %}</table></div>
+<div class="card" style="margin-bottom:12px"><b>Tasks you completed</b>
+{% for code, text in tasks %}<label style="color:var(--ink)"><input type="checkbox" name="tasks" value="{{ code }}" style="width:auto"> {{ text }}</label>{% endfor %}</div>
+<div class="card" style="margin-bottom:12px"><b>Your judgement</b>
+<table class="small"><tr><th></th>{% for v,l in likert %}<th style="text-align:center">{{ l }}</th>{% endfor %}</tr>
+<tr><td>The system would be useful in my financial investigations.</td>{% for v,l in likert %}<td style="text-align:center"><input type="radio" name="usefulness" value="{{ v }}" style="width:auto"></td>{% endfor %}</tr>
+<tr><td>I trust the patterns and confidence values the system reports.</td>{% for v,l in likert %}<td style="text-align:center"><input type="radio" name="trust" value="{{ v }}" style="width:auto"></td>{% endfor %}</tr>
+<tr><td>The PDF report could support expert testimony in court (after review).</td>{% for v,l in likert %}<td style="text-align:center"><input type="radio" name="court_ready" value="{{ v }}" style="width:auto"></td>{% endfor %}</tr>
+<tr><td>The system is better than the tools I use today for this kind of case.</td>{% for v,l in likert %}<td style="text-align:center"><input type="radio" name="vs_current" value="{{ v }}" style="width:auto"></td>{% endfor %}</tr></table>
+<label>What did you find most useful?</label><textarea name="liked" rows="3"></textarea>
+<label>What should be improved or is missing?</label><textarea name="improve" rows="3"></textarea></div>
+<p><button class="btn">Submit evaluation</button></p></form>{% endblock %}

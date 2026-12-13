@@ -1,0 +1,8 @@
+{% extends "investigations/base.html" %}{% block title %}Evaluation tasks{% endblock %}{% block content %}
+<h1>Expert evaluation — tasks</h1>
+<p class="sub">Please work through these tasks on your own copy of the demo case (synthetic data only). There is no time limit; note anything that is unclear. When finished, complete the <a href="{% url 'feedback' %}">evaluation form</a>.</p>
+{% if demo %}<p><a class="btn" href="{% url 'case' demo.pk %}">Open my demo case →</a> <a class="btn l" href="{% url 'graph' demo.pk %}">Open the network graph</a></p>{% endif %}
+<div class="card" style="padding:0"><table><tr><th>#</th><th>Task</th></tr>
+{% for code, text in tasks %}<tr><td>{{ forloop.counter }}</td><td>{{ text }}</td></tr>{% endfor %}</table></div>
+<p class="small mut" style="margin-top:12px">Tip: in the network graph use the buttons 2D / 3D / Timeline / Charts / Map, the Patterns list on the left, and click any entity or arrow for details. A sample statement to upload is available on request from the study coordinator.</p>
+{% endblock %}

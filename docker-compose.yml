@@ -1,0 +1,18 @@
+# Local evaluation: docker compose up --build  ->  http://localhost:8000  (user: demo / password: demo)
+services:
+  web:
+    build: .
+    environment:
+      DJANGO_DEBUG: "1"
+      DJANGO_ALLOWED_HOSTS: "localhost,127.0.0.1"
+      SQLITE_PATH: /data/db.sqlite3
+      MEDIA_ROOT: /data/media
+      CACHE_DIR: /data/cache
+      DEMO_PASSWORD: "demo"
+    entrypoint: ["sh", "-c", "python manage.py migrate --noinput && python manage.py init_demo && exec gunicorn config.wsgi -b 0.0.0.0:8000 -w 2 --timeout 300"]
+    ports:
+      - "8000:8000"
+    volumes:
+      - forensia-data:/data
+volumes:
+  forensia-data:

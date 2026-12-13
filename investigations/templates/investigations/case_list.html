@@ -1,0 +1,10 @@
+{% extends "investigations/base.html" %}{% block title %}Cases{% endblock %}{% block content %}
+<h1>{% if show_all %}All users' cases{% else %}My investigation cases{% endif %}</h1><p class="sub">Each case holds its own documents, entities and network analysis.
+{% if user.is_superuser %}{% if show_all %}<a href="?">Show only my cases</a>{% elif others %}· Administrator: <a href="?all=1">show all users' cases ({{ others }} more, e.g. evaluators' demo copies)</a>{% endif %}{% endif %}</p>
+<div class="grid g2"><div class="card" style="padding:0"><table><tr><th>Case</th>{% if show_all %}<th>Owner</th>{% endif %}<th>Reference</th><th class="r">Documents</th><th>Created</th></tr>
+{% for c in cases %}<tr><td><a href="{% url 'case' c.pk %}"><b>{{ c.name }}</b></a><div class="small mut">{{ c.description|truncatechars:90 }}</div></td>
+{% if show_all %}<td>{{ c.owner.username }}</td>{% endif %}<td>{{ c.reference }}</td><td class="r">{{ c.documents.count }}</td><td class="small">{{ c.created|date:"d M Y" }}</td></tr>
+{% empty %}<tr><td colspan="4" class="mut">No cases yet. Create the first one on the right.</td></tr>{% endfor %}</table></div>
+<div class="card"><h2 style="margin-top:0">New case</h2><form method="post">{% csrf_token %}
+{% for f in form %}<label>{{ f.label }}</label>{{ f }}{% endfor %}<p><button class="btn">Create case</button></p></form></div></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "investigations/base.html" %}{% load fs_extras %}{% block title %}Legal{% endblock %}{% block content %}
+<h1>FORENSIA Legal — potentially relevant provisions</h1>
+<div class="card" style="margin-bottom:12px;background:#fffbeb;border-color:#fde68a"><b>Reference for investigators — not legal advice.</b> Offences are suggested from the detected patterns. Provisions were checked against public sources in December 2026 (incl. AMLA amendments in force 1 March 2026, Penal Code s.424A–424D, Indonesia’s new KUHP in force 2 January 2026). Items marked “verify” and all charging decisions must be confirmed with the prosecutor or legal adviser against the official text.</div>
+<div class="tabs" style="margin-top:0"><a href="?j=MY" class="{% if j == 'MY' %}on{% endif %}">Malaysia</a><a href="?j=ID" class="{% if j == 'ID' %}on{% endif %}">Indonesia</a>
+<span style="margin-left:auto"><a class="btn" style="background:#991b1b;color:#fff" href="{% url 'export' case.pk 'pdf' %}?j={{ j }}">⬇ PDF report</a> <a class="btn" style="background:#1d4ed8;color:#fff" href="{% url 'export' case.pk 'docx' %}?j={{ j }}">⬇ Word report</a></span></div>
+{% for law in laws %}<div class="card" style="margin-bottom:10px">
+<div style="display:flex;gap:10px;align-items:center"><b style="font-size:15px">{{ law.title|t:LANG }}</b><span class="mut small">{{ law.law|t:LANG }} · {{ law.section|t:LANG }}</span>
+<span style="margin-left:auto" class="small">Elements indicated: <span class="mu">{% widthratio law.score 1 100 %}%</span></span></div>
+<p class="small" style="margin:6px 0">{{ law.summary|t:LANG }}</p>
+<table class="small"><tr><th>Element</th><th>Status</th><th>Indicated by</th></tr>
+{% for el in law.elements %}<tr><td>{{ el.label|t:LANG }}</td><td>{% if el.status == 'supported' %}<span class="b ok">Indicated by the records</span>{% elif el.status == 'partial' %}<span class="b Medium">Partly indicated (μ &lt; 0.85)</span>{% else %}<span class="b Low">Not yet established</span>{% endif %}</td>
+<td>{% for f in el.findings %}{{ f.pattern|t:LANG }} (μ {{ f.mu }}){% if not forloop.last %}; {% endif %}{% empty %}<span class="mut">—</span>{% endfor %}</td></tr>{% endfor %}</table>
+<details class="small" style="margin-top:6px"><summary>{{ law.relevant|length }} relevant finding(s)</summary>{% for f in law.relevant %}<div>• <b>{{ f.pattern|t:LANG }}</b> — {{ f.evidence|t:LANG|truncatechars:160 }}</div>{% endfor %}</details></div>
+{% empty %}<div class="card mut">No patterns yet to map to offences.</div>{% endfor %}
+{% endblock %}

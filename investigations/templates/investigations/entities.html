@@ -1,0 +1,18 @@
+{% extends "investigations/base.html" %}{% block title %}Entities{% endblock %}{% block content %}
+<h1>Entities</h1><p class="sub">Counterparty names are matched fuzzily (e.g. names truncated by banks). Merge duplicates manually where needed.</p>
+<form method="post">{% csrf_token %}
+<div class="card" style="margin-bottom:12px;display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+<div><button class="btn" name="merge" value="1">Merge selected</button> <span class="small mut">into target:</span></div>
+<div style="width:260px"><select name="target"><option value="">(first selected)</option>{% for e,m in rows %}<option value="{{ e.id }}">{{ e.name|truncatechars:40 }}</option>{% endfor %}</select></div>
+<div style="width:160px"><select name="kind"><option value="">Change type…</option>{% for k,v in kinds %}<option value="{{ k }}">{{ v }}</option>{% endfor %}</select></div>
+<button class="btn l" name="set_kind" value="1">Set type</button>
+<button class="btn l" name="confirm" value="1">Mark as reviewed</button></div>
+<div class="card" style="padding:0;max-height:72vh;overflow:auto"><table>
+<tr><th></th><th>Entity</th><th>Type</th><th class="r">Inflow (RM)</th><th class="r">Outflow (RM)</th><th class="r">Pass-through</th><th class="r">Fuzzy betweenness</th><th class="r">PageRank</th></tr>
+{% for e,m in rows %}<tr><td><input type="checkbox" name="sel" value="{{ e.id }}" style="width:auto"></td>
+<td><b>{{ e.name }}</b>{% if e.has_statement %} <span class="b ok">statement</span>{% endif %}{% if e.needs_review %} <span class="b Medium">review match</span>{% endif %}
+{% if e.aliases %}<div class="small mut">aliases: {{ e.aliases|join:"; " }}</div>{% endif %}
+{% for k,v in e.identifiers.items %}{% if v %}<div class="small mut">{{ k }}: {{ v|join:", " }}</div>{% endif %}{% endfor %}</td><td>{{ e.get_kind_display }}</td>
+<td class="r">{{ m.inflow|floatformat:2 }}</td><td class="r">{{ m.outflow|floatformat:2 }}</td>
+<td class="r">{% if m.passthrough is not None %}{% widthratio m.passthrough 1 100 %}%{% endif %}</td>
+<td class="r">{{ m.fuzzy_betweenness }}</td><td class="r">{{ m.pagerank }}</td></tr>{% endfor %}</table></div></form>{% endblock %}
