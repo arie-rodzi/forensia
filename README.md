@@ -2,7 +2,7 @@
 
 *Trace. Connect. Investigate.*
 
-[![tests](https://github.com/OWNER/forensia/actions/workflows/tests.yml/badge.svg)](https://github.com/OWNER/forensia/actions/workflows/tests.yml)
+[![tests](https://github.com/arie-rodzi/forensia/actions/workflows/tests.yml/badge.svg)](https://github.com/arie-rodzi/forensia/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 FORENSIA is an open-source web application for financial investigators. It turns raw case documents —
@@ -31,7 +31,7 @@ English, Bahasa Melayu or Bahasa Indonesia.
 ## Quick start (Docker, about 3 minutes)
 
 ```bash
-git clone https://github.com/OWNER/forensia.git
+git clone https://github.com/arie-rodzi/forensia.git
 cd forensia
 docker compose up --build
 ```
