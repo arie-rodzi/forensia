@@ -418,8 +418,7 @@ def risk(request, pk):
     if wait:
         return wait
     imp = {k: request.GET.get(k, d) for k, _, d, _ in DS.CRITERIA}
-    mentions = Counter(m.entity_id for m in Mention.objects.filter(document__case=case, role__in=("recipient", "suspect")))
-    rows = DS.indicators(res, mentions)
+    rows = DS.indicators(res, DS.police_mentions(case))
     ranked = DS.fuzzy_topsis(rows, imp)
     ent = {e.id: e for e in res["entities"]}
     labels = {k: l for k, l, _, _ in DS.CRITERIA}

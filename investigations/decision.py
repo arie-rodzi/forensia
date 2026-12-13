@@ -24,6 +24,13 @@ CRITERIA = [  # key, label, default importance, explanation
 LEVEL_W = {"High": 3, "Medium": 2, "Low": 1}
 
 
+def police_mentions(case):
+    """{entity_id: number of police-report mentions as recipient or other named person}."""
+    from collections import Counter
+    from .models import Mention
+    return Counter(m.entity_id for m in Mention.objects.filter(document__case=case, role__in=("recipient", "suspect")))
+
+
 def indicators(res, mentions):
     """Crisp decision matrix: {entity_id: {criterion: value}} for people, companies and others (not cash/identifiers)."""
     ent = {e.id: e for e in res["entities"] if e.kind in ("person", "company", "other")}
