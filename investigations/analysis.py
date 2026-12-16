@@ -246,11 +246,14 @@ def detect_patterns(case, entities, edges, G):
                 min(e["mu"] for e in path))
 
     # 7. Layering: time-respecting paths of >= 3 hops from the main sources to persons / cash
-    main_sources = sorted((i for i in ent if out_of[i]), key=lambda i: -sum(e["amount"] for e in out_of[i]))[:3]
+    # start from the largest originators: at least 3, about 5% of all senders, at most 25
+    net_out = lambda i: sum(e["amount"] for e in out_of[i]) - sum(e["amount"] for e in into[i])
+    senders = sorted((i for i in ent if out_of[i]), key=lambda i: -net_out(i))  # originators of funds first
+    main_sources = senders[:min(25, max(3, round(0.05 * len(senders))))]
     layer_count = 0
     for src in main_sources:
         for dst, path in sorted(_temporal_paths(src, out_of).items(), key=lambda kv: -min(e["mu"] for e in kv[1])):
-            if layer_count >= 30:
+            if layer_count >= 50:
                 break
             if len(path) >= 3 and dst in ent and ent[dst].kind in ("person", "cash"):
                 layer_count += 1
@@ -359,7 +362,8 @@ def detect_patterns(case, entities, edges, G):
                         f"{name(s_)}, named in a police report, is linked to {name(r_)}, holder of an account that received complainants' funds: "
                         + _describe(path, R, name), math.prod(R[a][b]["mu"] for a, b in zip(path, path[1:])))
 
-    F.sort(key=lambda d: (LEVELS[d["level"]], -d["mu"]))
+    amt = {e["id"]: e["amount"] for e in edges}
+    F.sort(key=lambda d: (LEVELS[d["level"]], -d["mu"], -sum(amt.get(x, 0) for x in d["edges"])))
     kept, per_code = [], defaultdict(int)  # keep reports readable on very large cases
     for f in F:
         per_code[f["code"]] += 1
@@ -440,7 +444,7 @@ def _temporal_paths(src, out_of, max_hops=6):
 BACKGROUND_THRESHOLD = 15000  # transactions; larger cases are analysed in a background thread
 
 
-ENGINE_VERSION = "2026.12.12-neutral"  # bump when detection logic or wording changes (invalidates cached analyses)
+ENGINE_VERSION = "2026.12.16b"  # bump when detection logic or wording changes (invalidates cached analyses)
 
 
 def _key(case):

@@ -9,6 +9,8 @@ from investigations import analysis as A
 from investigations.ingest import ingest
 from investigations.models import Case
 
+A.analysis_or_none = lambda case: None  # measure ingestion and analysis separately (ingest normally pre-warms the cache)
+
 N, M = int(os.environ.get("FS_N", 100000)), int(os.environ.get("FS_M", 5000))
 random.seed(1)
 names = [f"{random.choice(['AHMAD','SITI','LIM','TAN','RAJ','NUR','WONG','ALI'])} {i:05d}" if i % 3 else f"SYARIKAT {i:05d} SDN BHD" for i in range(M)]
@@ -32,4 +34,5 @@ c = Client(HTTP_HOST="localhost"); c.force_login(u)
 t = time.time(); resp = c.get(f"/case/{case.pk}/graph.json"); t_js = time.time() - t
 print(f"N={N} M={M}: ingest {t_ing:.1f}s | analysis {t_an:.1f}s | cached {t_cache:.2f}s | graph.json {t_js:.1f}s "
       f"({len(resp.content)/1e6:.1f} MB) | entities {len(r['entities'])} edges {len(r['edges'])} findings {len(r['findings'])}")
+import psutil; _m = psutil.Process().memory_info(); print(f"peak memory {getattr(_m, "peak_wset", _m.rss)/1e6:.0f} MB")
 case.delete()

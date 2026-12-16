@@ -60,6 +60,14 @@ Scale test (synthetic transfer list, timings printed):
 FS_N=100000 FS_M=5000 python manage.py shell -c "exec(open('tools/scale_test.py').read())"
 ```
 
+Validation scripts used in the software paper (results are written to `tools/out/`):
+
+```bash
+python manage.py shell -c "exec(open('tools/validate_detectors.py').read())"    # planted-typology recall and background alerts
+python manage.py shell -c "exec(open('tools/sensitivity.py').read())"           # fuzzy TOPSIS one-at-a-time sensitivity
+python manage.py shell -c "exec(open('tools/compare_conventional.py').read())"  # conventional vs evidence-weighted betweenness
+```
+
 ## Demo data
 
 All files in `samples/` are **synthetic**: names, accounts, phone numbers and reports are fictitious and were generated
