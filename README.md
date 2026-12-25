@@ -64,6 +64,8 @@ The full validation uses ten seeds at two densities (about 20 s per seed), for e
 `FS_BG=2400 FS_SEEDS=1-10 python manage.py shell -c "exec(open('tools/validate_detectors.py').read())"`.
 `amlworld_test.py` and `amlworld_summary.py` repeat the test on IBM AMLworld (HI-Small, not redistributed here;
 `pip install pandas` first). Results and the checksum of the input: [`docs/amlworld_results.txt`](docs/amlworld_results.txt).
+`threshold_test.py` then varies the rule thresholds and checks the review priorities on the same cases
+([`docs/threshold_results.txt`](docs/threshold_results.txt)).
 `scale_test.py` also reports peak memory when the optional package `psutil` is installed.
 
 Validation scripts used in the software paper (results are written to `tools/out/`):

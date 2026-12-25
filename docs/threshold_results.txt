@@ -1,0 +1,34 @@
+Threshold and priority test on AMLworld HI-Small, FORENSIA engine 2026.12.25c, 25 December 2026
+Made with tools/threshold_test.py from the cases of tools/amlworld_test.py. The defaults (*) were not chosen from these results.
+
+1000 + 1000 cases
+
+Rules (* = released default): % of laundering / control accounts flagged, difference, ratio
+  passthrough|share|60%             18.5 /  10.2    +8.3   1.81
+  passthrough|share|70%             16.8 /   9.4    +7.4   1.79
+  passthrough|share|80%*            15.3 /   8.0    +7.3   1.91
+  passthrough|share|90%             12.5 /   7.3    +5.2   1.71
+  passthrough|window|1d             10.7 /   7.2    +3.5   1.49
+  passthrough|window|2d             13.4 /   7.6    +5.8   1.76
+  passthrough|window|3d*            15.3 /   8.0    +7.3   1.91
+  passthrough|window|5d             15.8 /   9.0    +6.8   1.76
+  passthrough|window|7d             16.3 /   9.6    +6.7   1.70
+  pooling|sources|3                 42.9 /  25.0   +17.9   1.72
+  pooling|sources|4*                21.9 /  11.1   +10.8   1.97
+  pooling|sources|5                 12.5 /   5.6    +6.9   2.23
+  pooling|sources|6                  9.0 /   3.8    +5.2   2.37
+  smurfing|tolerance|5%              3.0 /   2.3    +0.7   1.30
+  smurfing|tolerance|10%*            5.4 /   4.6    +0.8   1.17
+  smurfing|tolerance|20%             9.4 /   7.5    +1.9   1.25
+  smurfing|transfers|3*              5.4 /   4.6    +0.8   1.17
+  smurfing|transfers|4               3.9 /   4.0    -0.1   0.97
+  smurfing|transfers|5               2.2 /   2.4    -0.2   0.92
+  layering|hops|2                   84.1 /  79.9    +4.2   1.05
+  layering|hops|3*                  46.9 /  43.8    +3.1   1.07
+  layering|hops|4                   18.8 /  16.1    +2.7   1.17
+
+Review priorities, laundering cases without the seed account: accounts, % with a labelled transaction
+  cases with 1-235 entities (n=1000): P1 1133 (5.0%) 27.8%; P2 1011 (4.5%) 17.3%; P3 20336 (90.5%) 16.6%; all 17.2%
+  cases with 1-14 entities (n=367): P1 390 (13.6%) 18.5%; P2 160 (5.6%) 13.1%; P3 2325 (80.9%) 5.9%; all 8.0%
+  cases with 15-26 entities (n=327): P1 430 (6.9%) 20.9%; P2 364 (5.8%) 13.7%; P3 5461 (87.3%) 11.9%; all 12.6%
+  cases with 27-235 entities (n=306): P1 313 (2.3%) 48.9%; P2 487 (3.6%) 21.4%; P3 12550 (94.0%) 20.6%; all 21.3%
