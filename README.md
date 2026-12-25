@@ -3,7 +3,7 @@
 *Trace. Connect. Investigate.*
 
 [![tests](https://github.com/arie-rodzi/forensia/actions/workflows/tests.yml/badge.svg)](https://github.com/arie-rodzi/forensia/actions/workflows/tests.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE.txt)
 
 FORENSIA is an open-source web application for financial investigators. It turns raw case documents —
 bank statements, transfer lists, police reports, call-detail records and company/OSINT relationship lists — into an
@@ -20,7 +20,7 @@ English, Bahasa Melayu or Bahasa Indonesia.
 |---|---|
 | **Trace** (ingestion) | Parses text-based PDF bank statements with running-balance verification, CSV/XLSX statements, Source→Target transfer lists (i2/Gephi format), police reports (PDF/DOCX/TXT, EN/BM), CDR and relationship lists. Fuzzy entity resolution with strict token rules. |
 | **Evidence weighting** | Every transfer carries a confidence μ = data score × identity score; the same transfer seen in two documents is merged and reinforced, μ = 1 − (1 − μ₁)(1 − μ₂). |
-| **Network** | Directed, μ-weighted graph; fuzzy betweenness (edge cost −ln μ), PageRank, Louvain communities; 2D/3D, timeline, charts and map views; chart editing and i2/Gephi export. |
+| **Network** | Directed, μ-weighted graph; fuzzy betweenness (edge cost 0.001 − ln μ), PageRank, Louvain communities; 2D/3D, timeline, charts and map views; chart editing and i2/Gephi export. |
 | **Patterns** | 16 typologies: pass-through, fan-in pooling, split transfers (smurfing), structuring, nominee/mule indicators, time-respecting circular flows and layering chains, rapid cash-out, own-account transfers, account in multiple police reports, report corroborated by statement, same person named in several reports, shared identifiers, related-party links, link between a person named in a report and a recipient account holder. |
 | **Risk** | Fuzzy TOPSIS over 8 explainable indicators with linguistic importance (triangular fuzzy numbers) and interactive sensitivity analysis. |
 | **Audit** | Statement reconciliation and a complete action log. |
@@ -60,12 +60,17 @@ Scale test (synthetic transfer list, timings printed):
 FS_N=100000 FS_M=5000 python manage.py shell -c "exec(open('tools/scale_test.py').read())"
 ```
 
+The full validation uses ten seeds at two densities (about 20 s per seed), for example
+`FS_BG=2400 FS_SEEDS=1-10 python manage.py shell -c "exec(open('tools/validate_detectors.py').read())"`.
+`scale_test.py` also reports peak memory when the optional package `psutil` is installed.
+
 Validation scripts used in the software paper (results are written to `tools/out/`):
 
 ```bash
-python manage.py shell -c "exec(open('tools/validate_detectors.py').read())"    # planted-typology recall and background alerts
+python manage.py shell -c "exec(open('tools/validate_detectors.py').read())"    # planted instances, decoys and a time-ignoring baseline
 python manage.py shell -c "exec(open('tools/sensitivity.py').read())"           # fuzzy TOPSIS one-at-a-time sensitivity
 python manage.py shell -c "exec(open('tools/compare_conventional.py').read())"  # conventional vs evidence-weighted betweenness
+python manage.py shell -c "exec(open('tools/ablation.py').read())"              # effect of direction and of mu on betweenness
 ```
 
 ## Demo data
@@ -90,4 +95,4 @@ See [`CITATION.cff`](CITATION.cff).
 
 ## Licence
 
-MIT — see [`LICENSE`](LICENSE). Bundled JavaScript libraries: see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+MIT — see [`LICENSE.txt`](LICENSE.txt). Bundled JavaScript libraries: see [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

@@ -1,6 +1,6 @@
-"""Reproduce Table 2 of the SoftwareX paper: conventional SNA vs FORENSIA brokerage on the demo case.
+"""Reproduce Table 3 of the SoftwareX paper: conventional SNA vs FORENSIA brokerage on the demo case.
 Conventional = every transaction record is one link, undirected, unweighted and timeless (as in classic link charts).
-FORENSIA     = merged flows, directed, edge cost -ln(mu).
+FORENSIA     = merged flows, directed, edge cost eps - ln(mu), eps = 0.001 per hop.
 Usage: python manage.py shell -c "exec(open('tools/compare_conventional.py').read())" """
 import networkx as nx
 from investigations import analysis as A

@@ -16,6 +16,9 @@ import networkx as nx
 from .models import Link, Mention, Transaction
 
 RM = lambda x: f"RM {x:,.2f}"
+HOP_COST = 1e-3  # small cost per hop: shortest-path counting needs strictly positive edge costs (mu = 1 gives -ln mu = 0)
+MAX_PER_CODE = 100  # findings listed per typology (highest level, mu and amount first)
+LAYERING_PER_SOURCE = 10  # chains reported per originator
 LEVELS = {"High": 0, "Medium": 1, "Low": 2}
 
 
@@ -66,6 +69,11 @@ def build_edges(case):
     return out
 
 
+def edge_cost(mu):
+    """Cost -ln(mu) plus HOP_COST, in integer micro-units so that equally credible paths tie exactly."""
+    return round(1e6 * (HOP_COST - math.log(max(mu, 1e-6))))
+
+
 def simple_graph(edges):
     G = nx.DiGraph()
     for e in edges:
@@ -79,7 +87,7 @@ def simple_graph(edges):
         else:
             G.add_edge(e["u"], e["v"], amount=e["amount"], mu=e["mu"], n=1)
     for _, _, d in G.edges(data=True):
-        d["cost"] = -math.log(max(d["mu"], 1e-6))  # strongest path (max product of mu) = min-cost path
+        d["cost"] = edge_cost(d["mu"])  # most credible path (max product of mu); ties -> fewest hops
         d["w"] = d["amount"] * d["mu"]
     return G
 
@@ -250,16 +258,15 @@ def detect_patterns(case, entities, edges, G):
     net_out = lambda i: sum(e["amount"] for e in out_of[i]) - sum(e["amount"] for e in into[i])
     senders = sorted((i for i in ent if out_of[i]), key=lambda i: -net_out(i))  # originators of funds first
     main_sources = senders[:min(25, max(3, round(0.05 * len(senders))))]
-    layer_count = 0
     for src in main_sources:
-        for dst, path in sorted(_temporal_paths(src, out_of).items(), key=lambda kv: -min(e["mu"] for e in kv[1])):
-            if layer_count >= 50:
-                break
-            if len(path) >= 3 and dst in ent and ent[dst].kind in ("person", "cash"):
-                layer_count += 1
-                nodes = [src] + [e["v"] for e in path]
-                add("Multi-layer transfer chain (layering indicator)", "layering", nodes, [e["id"] for e in path],
-                    f"{len(path)} layers: " + " → ".join(name(x) for x in nodes), min(e["mu"] for e in path), strong=False)
+        # each source keeps its own best paths (largest amount carried end to end), so one hub cannot use up the list
+        paths = [(d, p) for d, p in _temporal_paths(src, out_of).items()
+                 if len(p) >= 3 and d in ent and ent[d].kind in ("person", "cash")]
+        paths.sort(key=lambda dp: (-min(e["amount"] for e in dp[1]), -min(e["mu"] for e in dp[1])))
+        for dst, path in paths[:LAYERING_PER_SOURCE]:
+            nodes = [src] + [e["v"] for e in path]
+            add("Multi-layer transfer chain (layering indicator)", "layering", nodes, [e["id"] for e in path],
+                f"{len(path)} layers: " + " → ".join(name(x) for x in nodes), min(e["mu"] for e in path), strong=False)
 
     # 8. Rapid cash-out after a large credit
     for i in ent:
@@ -367,7 +374,7 @@ def detect_patterns(case, entities, edges, G):
     kept, per_code = [], defaultdict(int)  # keep reports readable on very large cases
     for f in F:
         per_code[f["code"]] += 1
-        if per_code[f["code"]] <= 100:
+        if per_code[f["code"]] <= MAX_PER_CODE:
             kept.append(f)
     return kept
 
@@ -444,7 +451,7 @@ def _temporal_paths(src, out_of, max_hops=6):
 BACKGROUND_THRESHOLD = 15000  # transactions; larger cases are analysed in a background thread
 
 
-ENGINE_VERSION = "2026.12.16b"  # bump when detection logic or wording changes (invalidates cached analyses)
+ENGINE_VERSION = "2026.12.25c"  # bump when detection logic or wording changes (invalidates cached analyses)
 
 
 def _key(case):

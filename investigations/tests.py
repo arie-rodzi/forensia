@@ -31,7 +31,8 @@ class EndToEnd(TestCase):
     def test_patterns(self):
         r = A.full_analysis(self.case)
         codes = {f["code"] for f in r["findings"]}
-        for c in ("passthrough", "smurfing", "circular", "layering", "cashout", "self", "multi_report", "corroborated", "repeat_suspect", "related_party", "suspect_link"):
+        for c in ("passthrough", "pooling", "smurfing", "strawman", "strawman_candidate", "circular", "layering", "cashout", "self",
+                  "multi_report", "corroborated", "repeat_suspect", "related_party", "suspect_link"):
             self.assertIn(c, codes)
         self.assertGreater(sum(e["support"] >= 2 for e in r["edges"]), 10)
         names = [e.name for e in r["entities"]]
@@ -105,3 +106,59 @@ class EndToEnd(TestCase):
         self.assertContains(r, "Money laundering offence")
         r = self.client.get(f"/case/{self.case.pk}/risk/")
         self.assertContains(r, "Priority 1")
+
+    def test_fuzzy_betweenness(self):
+        """Exact against path enumeration, and independent of the order in which records were entered."""
+        import random
+
+        import networkx as nx
+        G = A.simple_graph(A.build_edges(self.case))
+        n, exact = G.number_of_nodes(), dict.fromkeys(G, 0.0)
+        for s in G:
+            for t in G:
+                if s == t:
+                    continue
+                paths = [(sum(G[a][b]["cost"] for a, b in zip(p, p[1:])), p) for p in nx.all_simple_paths(G, s, t)]
+                best = [p for c, p in paths if c == min(paths)[0]]
+                for p in best:
+                    for v in p[1:-1]:
+                        exact[v] += 1 / len(best) / ((n - 1) * (n - 2))
+        nodes = list(G)
+        for seed in range(5):
+            random.Random(seed).shuffle(nodes)
+            H = nx.DiGraph()
+            H.add_nodes_from(nodes)
+            H.add_edges_from(G.edges(data=True))
+            for v, b in nx.betweenness_centrality(H, weight="cost").items():
+                self.assertAlmostEqual(b, exact[v], places=9)
+
+    def test_structuring_and_shared_identifier(self):
+        """The two typologies that do not occur in the demo case; with these, all sixteen are covered."""
+        from datetime import date
+
+        from investigations.models import Document, Entity, Transaction
+        case = Case.objects.create(name="Structuring", owner=self.u)
+        ent = lambda n, kind, **k: Entity.objects.create(case=case, name=n, norm_name=n, kind=kind, **k)
+        a = ent("PERSON A", "person", has_statement=True, identifiers={"phone": ["0123456789"]})
+        ent("PERSON B", "person", identifiers={"phone": ["0123456789"]})
+        cash = ent("CASH", "cash")
+        doc = Document.objects.create(case=case, kind="statement", filename="a.pdf", sha256="0" * 64, holder=a, uploaded_by=self.u)
+        for k, amount in enumerate((24000, 23500)):
+            Transaction.objects.create(document=doc, seq=k, date=date(2025, 1, 2 + k), description="cash deposit",
+                                       credit=amount, counterparty=cash)
+        codes = lambda: {f["code"] for f in A._full_analysis(case)["findings"]}
+        self.assertEqual(codes(), {"structuring", "shared_id"})
+        Transaction.objects.filter(document=doc).update(credit=15000)  # well below the threshold band
+        self.assertEqual(codes(), {"shared_id"})
+
+    def test_layering_not_crowded_out_by_hub(self):
+        """A hub with many chains must not hide the chain of another originator."""
+        rows = ["Source_Label,Target_Label,Amount,Transaction_Date,Narrative"]
+        chain = lambda nodes, amt: rows.extend(f"{x},{y},{amt},2025-01-{d:02d},t" for d, (x, y) in enumerate(zip(nodes, nodes[1:]), 1))
+        for k in range(60):
+            chain(["HUB SDN BHD", f"MID {k:03d} SDN BHD", f"LOW {k:03d} SDN BHD", f"PERSON {k:03d}"], 9000)
+        chain(["OTHER ORIGIN SDN BHD", "STEP ONE SDN BHD", "STEP TWO SDN BHD", "PERSON 999"], 400000)
+        case = Case.objects.create(name="Hub", owner=self.u)
+        ingest(case, SimpleUploadedFile("t.csv", "\n".join(rows).encode()), self.u)
+        found = [f["entity_names"] for f in A.full_analysis(case)["findings"] if f["code"] == "layering"]
+        self.assertTrue(any("OTHER ORIGIN" in n for n in found))

@@ -156,11 +156,11 @@ def content_ms():
     H("Kepusatan antara kabur", 2)
     P("Kepusatan antara atau <i>betweenness centrality</i> (Brandes, 2001) mengukur berapa kerap sesuatu entiti berada di laluan terpendek antara pasangan entiti lain, "
       "iaitu peranannya sebagai <b>perantara</b>. FORENSIA memberi kos kepada setiap sisi berdasarkan keyakinannya:")
-    F("kos(sisi) = − ln μ        (μ = 1 → kos 0;  μ = 0.5 → kos 0.693)")
+    F("kos(sisi) = 0.001 − ln μ        (μ = 1 → kos 0.001;  μ = 0.5 → kos 0.694)")
     P("Oleh itu laluan yang paling boleh dipercayai (hasil darab μ paling tinggi) menjadi laluan terpendek. Graf adalah <b>berarah</b>: wang "
       "mesti benar-benar mengalir masuk dan keluar melalui entiti itu. <b>Contoh:</b> CITRA LESTARI menerima wang daripada 7 pihak tetapi "
       "tidak menghantar keluar; kepusatan antara kaburnya ialah <b>0</b> (bukan perantara). Analisis SNA klasik tanpa arah memberinya 0.348 dan "
-      "tersalah menganggapnya perantara kedua terpenting. ALPHA NUSANTARA mendapat nilai tertinggi, <b>0.608</b>.")
+      "tersalah menganggapnya perantara kedua terpenting. ALPHA NUSANTARA mendapat nilai tertinggi, <b>0.184</b>.")
     N("Untuk graf yang sangat besar (> 1,500 entiti), kepusatan antara dianggar dengan sampel 120 nod sumber (kaedah Brandes–Pich) supaya pengiraan siap dalam masa munasabah.")
     H("PageRank dan komuniti", 2)
     P("PageRank (Page et al., 1999) mengukur kepentingan keseluruhan entiti dengan pemberat <b>amaun × μ</b>. Komuniti dikesan dengan "
@@ -189,12 +189,12 @@ def content_ms():
     F("(5)  d⁺<sub>i</sub> = Σ<sub>j</sub> d(ṽ<sub>ij</sub>, A⁺<sub>j</sub>),   d⁻<sub>i</sub> = Σ<sub>j</sub> d(ṽ<sub>ij</sub>, A⁻<sub>j</sub>),   CC<sub>i</sub> = d⁻<sub>i</sub> / (d⁺<sub>i</sub> + d⁻<sub>i</sub>)")
     H("Contoh separa: ALPHA NUSANTARA (22 entiti dinilai)", 2)
     T(["Kriteria", "x (Alpha)", "√Σx²", "r", "Wajaran", "ṽ = r × (l, m, u)"], [
-        ["Keterukan corak", "42.04", "85.959", "0.489", "Sangat tinggi", "(0.367, 0.489, 0.489)"],
-        ["Kepusatan antara kabur", "0.608", "0.633", "0.961", "Tinggi", "(0.480, 0.720, 0.961)"],
-        ["Nisbah salur terus", "0.904", "2.515", "0.359", "Tinggi", "(0.180, 0.269, 0.359)"],
+        ["Keterukan corak", "34.04", "72.665", "0.468", "Sangat tinggi", "(0.351, 0.468, 0.468)"],
+        ["Kepusatan antara kabur", "0.184", "0.242", "0.761", "Tinggi", "(0.380, 0.571, 0.761)"],
+        ["Nisbah salur terus", "0.904", "2.515", "0.359", "Tinggi", "(0.180, 0.270, 0.359)"],
         ["Disebut laporan polis", "0", "3.000", "0.000", "Sangat tinggi", "(0, 0, 0)"]], [3.6, 1.8, 1.8, 1.5, 2.4, 4.2])
-    P("Pengiraan yang sama dibuat bagi kesemua 8 kriteria dan 22 entiti. Hasilnya, ALPHA NUSANTARA mendapat <b>CC = 0.464</b> (Keutamaan 1), "
-      "CITRA LESTARI 0.357 dan ANDIKA PRATAMA 0.354 (Keutamaan 2). Tahap: <b>Keutamaan 1</b> jika CC ≥ 0.45, <b>Keutamaan 2</b> jika 0.30–0.45, "
+    P("Pengiraan yang sama dibuat bagi kesemua 8 kriteria dan 22 entiti. Hasilnya, ALPHA NUSANTARA mendapat <b>CC = 0.451</b> (Keutamaan 1), "
+      "ANDIKA PRATAMA 0.401 dan CITRA LESTARI 0.386 (Keutamaan 2). Tahap: <b>Keutamaan 1</b> jika CC ≥ 0.45, <b>Keutamaan 2</b> jika 0.30–0.45, "
       "<b>Keutamaan 3</b> jika kurang. Penganalisis boleh menukar kepentingan mana-mana kriteria dan menekan <i>Recalculate</i> untuk melihat "
       "sejauh mana susunan berubah (analisis sensitiviti).")
     N("Skor keutamaan hanya menunjukkan entiti mana yang rekodnya wajar disemak dahulu. Ia <b>bukan</b> dapatan terhadap entiti tersebut.")
@@ -327,11 +327,11 @@ def content_en():
     H("Fuzzy betweenness", 2)
     P("Betweenness centrality (Brandes, 2001) measures how often an entity lies on the shortest paths between other pairs of entities, i.e. its "
       "role as an <b>intermediary</b>. FORENSIA gives each edge a cost based on its confidence:")
-    F("cost(edge) = − ln μ        (μ = 1 → cost 0;  μ = 0.5 → cost 0.693)")
+    F("cost(edge) = 0.001 − ln μ        (μ = 1 → cost 0.001;  μ = 0.5 → cost 0.694)")
     P("The most credible paths (highest product of μ) therefore become the shortest paths. The graph is <b>directed</b>: money must actually "
       "flow in and out through the entity. <b>Example:</b> CITRA LESTARI receives money from 7 parties but sends none out; her fuzzy betweenness "
       "is <b>0</b> (not an intermediary). Classical undirected SNA gives her 0.348 and wrongly ranks her as the second most important broker. "
-      "ALPHA NUSANTARA has the highest value, <b>0.608</b>.")
+      "ALPHA NUSANTARA has the highest value, <b>0.184</b>.")
     N("For very large graphs (> 1,500 entities) betweenness is estimated from a sample of 120 source nodes (Brandes–Pich method) so that the computation finishes in reasonable time.")
     H("PageRank and communities", 2)
     P("PageRank (Page et al., 1999) measures the overall importance of an entity with weights <b>amount × μ</b>. Communities are detected with "
@@ -360,12 +360,12 @@ def content_en():
     F("(5)  d⁺<sub>i</sub> = Σ<sub>j</sub> d(ṽ<sub>ij</sub>, A⁺<sub>j</sub>),   d⁻<sub>i</sub> = Σ<sub>j</sub> d(ṽ<sub>ij</sub>, A⁻<sub>j</sub>),   CC<sub>i</sub> = d⁻<sub>i</sub> / (d⁺<sub>i</sub> + d⁻<sub>i</sub>)")
     H("Partial example: ALPHA NUSANTARA (22 entities assessed)", 2)
     T(["Criterion", "x (Alpha)", "√Σx²", "r", "Weight", "ṽ = r × (l, m, u)"], [
-        ["Pattern severity", "42.04", "85.959", "0.489", "Very high", "(0.367, 0.489, 0.489)"],
-        ["Fuzzy betweenness", "0.608", "0.633", "0.961", "High", "(0.480, 0.720, 0.961)"],
-        ["Pass-through ratio", "0.904", "2.515", "0.359", "High", "(0.180, 0.269, 0.359)"],
+        ["Pattern severity", "34.04", "72.665", "0.468", "Very high", "(0.351, 0.468, 0.468)"],
+        ["Fuzzy betweenness", "0.184", "0.242", "0.761", "High", "(0.380, 0.571, 0.761)"],
+        ["Pass-through ratio", "0.904", "2.515", "0.359", "High", "(0.180, 0.270, 0.359)"],
         ["Police-report mentions", "0", "3.000", "0.000", "Very high", "(0, 0, 0)"]], [3.6, 1.8, 1.8, 1.5, 2.4, 4.2])
-    P("The same computation is carried out for all 8 criteria and 22 entities. ALPHA NUSANTARA obtains <b>CC = 0.464</b> (Priority 1); "
-      "CITRA LESTARI 0.357 and ANDIKA PRATAMA 0.354 (Priority 2). Tiers: <b>Priority 1</b> if CC ≥ 0.45, <b>Priority 2</b> if 0.30–0.45, "
+    P("The same computation is carried out for all 8 criteria and 22 entities. ALPHA NUSANTARA obtains <b>CC = 0.451</b> (Priority 1); "
+      "ANDIKA PRATAMA 0.401 and CITRA LESTARI 0.386 (Priority 2). Tiers: <b>Priority 1</b> if CC ≥ 0.45, <b>Priority 2</b> if 0.30–0.45, "
       "<b>Priority 3</b> otherwise. The analyst can change the importance of any criterion and press <i>Recalculate</i> to see how much the "
       "ranking changes (sensitivity analysis).")
     N("The priority score only indicates whose records warrant earlier review. It is <b>not</b> a finding against the entity.")
@@ -498,11 +498,11 @@ def content_id():
     H("Betweenness fuzzy", 2)
     P("Betweenness centrality (Brandes, 2001) mengukur seberapa sering suatu entitas berada pada lintasan terpendek antara pasangan entitas lain, "
       "yaitu perannya sebagai <b>perantara</b>. FORENSIA memberi biaya pada setiap sisi berdasarkan keyakinannya:")
-    F("biaya(sisi) = − ln μ        (μ = 1 → biaya 0;  μ = 0,5 → biaya 0,693)")
+    F("biaya(sisi) = 0,001 − ln μ        (μ = 1 → biaya 0,001;  μ = 0,5 → biaya 0,694)")
     P("Dengan demikian lintasan paling kredibel (hasil kali μ tertinggi) menjadi lintasan terpendek. Grafik bersifat <b>berarah</b>: dana harus "
       "benar-benar masuk dan keluar melalui entitas tersebut. <b>Contoh:</b> CITRA LESTARI menerima dana dari 7 pihak tetapi tidak mengirim keluar; "
       "betweenness fuzzy-nya <b>0</b> (bukan perantara). SNA klasik tanpa arah memberinya 0,348 dan keliru menempatkannya sebagai perantara terpenting "
-      "kedua. ALPHA NUSANTARA memperoleh nilai tertinggi, <b>0,608</b>.")
+      "kedua. ALPHA NUSANTARA memperoleh nilai tertinggi, <b>0,184</b>.")
     N("Untuk grafik yang sangat besar (> 1.500 entitas), betweenness diestimasi dengan sampel 120 node sumber (metode Brandes–Pich) agar perhitungan selesai dalam waktu wajar.")
     H("PageRank dan komunitas", 2)
     P("PageRank (Page et al., 1999) mengukur kepentingan keseluruhan entitas dengan bobot <b>jumlah × μ</b>. Komunitas dideteksi dengan metode "
@@ -531,12 +531,12 @@ def content_id():
     F("(5)  d⁺<sub>i</sub> = Σ<sub>j</sub> d(ṽ<sub>ij</sub>, A⁺<sub>j</sub>),   d⁻<sub>i</sub> = Σ<sub>j</sub> d(ṽ<sub>ij</sub>, A⁻<sub>j</sub>),   CC<sub>i</sub> = d⁻<sub>i</sub> / (d⁺<sub>i</sub> + d⁻<sub>i</sub>)")
     H("Contoh parsial: ALPHA NUSANTARA (22 entitas dinilai)", 2)
     T(["Kriteria", "x (Alpha)", "√Σx²", "r", "Bobot", "ṽ = r × (l, m, u)"], [
-        ["Tingkat keparahan pola", "42,04", "85,959", "0,489", "Sangat tinggi", "(0,367; 0,489; 0,489)"],
-        ["Betweenness fuzzy", "0,608", "0,633", "0,961", "Tinggi", "(0,480; 0,720; 0,961)"],
-        ["Rasio pass-through", "0,904", "2,515", "0,359", "Tinggi", "(0,180; 0,269; 0,359)"],
+        ["Tingkat keparahan pola", "34,04", "72,665", "0,468", "Sangat tinggi", "(0,351; 0,468; 0,468)"],
+        ["Betweenness fuzzy", "0,184", "0,242", "0,761", "Tinggi", "(0,380; 0,571; 0,761)"],
+        ["Rasio pass-through", "0,904", "2,515", "0,359", "Tinggi", "(0,180; 0,270; 0,359)"],
         ["Disebut di laporan polisi", "0", "3,000", "0,000", "Sangat tinggi", "(0; 0; 0)"]], [3.6, 1.8, 1.8, 1.5, 2.4, 4.2])
-    P("Perhitungan yang sama dilakukan untuk ke-8 kriteria dan 22 entitas. ALPHA NUSANTARA memperoleh <b>CC = 0,464</b> (Prioritas 1); "
-      "CITRA LESTARI 0,357 dan ANDIKA PRATAMA 0,354 (Prioritas 2). Tingkatan: <b>Prioritas 1</b> jika CC ≥ 0,45, <b>Prioritas 2</b> jika 0,30–0,45, "
+    P("Perhitungan yang sama dilakukan untuk ke-8 kriteria dan 22 entitas. ALPHA NUSANTARA memperoleh <b>CC = 0,451</b> (Prioritas 1); "
+      "ANDIKA PRATAMA 0,401 dan CITRA LESTARI 0,386 (Prioritas 2). Tingkatan: <b>Prioritas 1</b> jika CC ≥ 0,45, <b>Prioritas 2</b> jika 0,30–0,45, "
       "<b>Prioritas 3</b> jika kurang. Analis dapat mengubah kepentingan kriteria mana pun dan menekan <i>Recalculate</i> untuk melihat seberapa "
       "jauh urutan berubah (analisis sensitivitas).")
     N("Skor prioritas hanya menunjukkan catatan entitas mana yang perlu ditinjau lebih dahulu. Skor ini <b>bukan</b> temuan terhadap entitas tersebut.")

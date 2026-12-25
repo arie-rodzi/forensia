@@ -34,5 +34,10 @@ c = Client(HTTP_HOST="localhost"); c.force_login(u)
 t = time.time(); resp = c.get(f"/case/{case.pk}/graph.json"); t_js = time.time() - t
 print(f"N={N} M={M}: ingest {t_ing:.1f}s | analysis {t_an:.1f}s | cached {t_cache:.2f}s | graph.json {t_js:.1f}s "
       f"({len(resp.content)/1e6:.1f} MB) | entities {len(r['entities'])} edges {len(r['edges'])} findings {len(r['findings'])}")
-import psutil; _m = psutil.Process().memory_info(); print(f"peak memory {getattr(_m, "peak_wset", _m.rss)/1e6:.0f} MB")
+try:
+    import psutil  # optional: pip install psutil
+    _m = psutil.Process().memory_info()
+    print(f"peak memory {getattr(_m, 'peak_wset', _m.rss) / 1e6:.0f} MB")
+except ImportError:
+    pass
 case.delete()
