@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use FORENSIA, please cite the software paper and this software."
 title: "FORENSIA: Integrated Financial Forensics and Investigative Intelligence System"
-version: 1.2.2
+version: 1.2.3
 date-released: 2026-12-25
 license: MIT
 repository-code: "https://github.com/arie-rodzi/forensia"

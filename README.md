@@ -73,6 +73,7 @@ Validation scripts used in the software paper (results are written to `tools/out
 ```bash
 python manage.py shell -c "exec(open('tools/validate_detectors.py').read())"    # planted instances, decoys and a time-ignoring baseline
 python manage.py shell -c "exec(open('tools/sensitivity.py').read())"           # fuzzy TOPSIS one-at-a-time sensitivity
+python manage.py shell -c "exec(open('tools/score_sensitivity.py').read())"     # evidence scores, alert levels and level weights
 python manage.py shell -c "exec(open('tools/compare_conventional.py').read())"  # conventional vs evidence-weighted betweenness
 python manage.py shell -c "exec(open('tools/ablation.py').read())"              # effect of direction and of mu on betweenness
 ```
@@ -87,11 +88,22 @@ by `tools/make_synthetic_statements.py` and `tools/make_synthetic_reports.py`.
 * Calculation manuals (μ, fuzzy betweenness, fuzzy TOPSIS, worked examples):
   `investigations/static/investigations/FORENSIA_Calculation_Manual_EN.pdf` (also BM and ID).
 * Comparison with i2-style social network analysis: `docs/i2_comparison.md`.
+* Every threshold, score and limit of the engine, with its basis and the range tested: [`docs/parameters.md`](docs/parameters.md).
 
 ## Production deployment
 
 Set `DJANGO_DEBUG=0`, a strong `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`, serve behind HTTPS, and keep
 `MEDIA_ROOT` (original exhibits) outside the web root. Do not use `init_demo` in production.
+
+## Data protection
+
+* Install FORENSIA where the case data may lawfully be kept. Case data are not sent to other services; the map view
+  requests background tiles from OpenStreetMap, which reveals the area viewed.
+* A case is open to its owner, its named members and superusers only.
+* Uploaded files are stored unencrypted until a user deletes them. Use disk encryption, protected backups and a
+  retention period that fits your rules.
+* Reports show names and account numbers in full. Handle them as case material.
+* Use synthetic or anonymised data for teaching, demonstrations and bug reports.
 
 ## Citation
 
