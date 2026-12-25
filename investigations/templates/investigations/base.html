@@ -17,7 +17,7 @@ h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 10px}.sub{color
 table{width:100%;border-collapse:collapse;background:#fff}th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;background:#f8fafc;position:sticky;top:0}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
-.b{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.b{display:inline-block;white-space:nowrap;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
 .High,.failed{background:#fee2e2;color:#991b1b}.Medium,.partial{background:#fef3c7;color:#92400e}.Low{background:#e0f2fe;color:#075985}.ok,.na{background:#d1fae5;color:#065f46}
 .btn{display:inline-block;background:var(--ink);color:#fff;border:0;border-radius:7px;padding:8px 14px;cursor:pointer;font-size:13px}
 .btn:hover{background:#1e293b;text-decoration:none}.btn.l{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.d{background:var(--red)}
@@ -31,9 +31,10 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 @media(max-width:900px){.g4,.g2{grid-template-columns:1fr 1fr}}
 </style>{% block head %}{% endblock %}</head><body>
 <div class="top"><a class="brand" href="{% url 'case_list' %}">FOREN<span>SIA</span></a>
-{% if user.is_authenticated %}<nav><a href="{% url 'case_list' %}">Cases</a><a href="{% if LANG == 'ms' %}{% static 'investigations/FORENSIA_Manual_Pengiraan_BM.pdf' %}{% elif LANG == 'id' %}{% static 'investigations/FORENSIA_Manual_Perhitungan_ID.pdf' %}{% else %}{% static 'investigations/FORENSIA_Calculation_Manual_EN.pdf' %}{% endif %}" target="_blank">Manual</a><a href="{% url 'eval_tasks' %}">Evaluation tasks</a><a href="{% url 'feedback' %}">Give feedback</a>{% if user.is_staff %}<a href="{% url 'feedback_export' %}">Results (CSV)</a><a href="/admin/">Admin</a>{% endif %}</nav>
-<div class="u"><span class="lang" data-notr><a href="#" onclick="fsSetLang('en');return false">EN</a> | <a href="#" onclick="fsSetLang('ms');return false">BM</a> | <a href="#" onclick="fsSetLang('id');return false">ID</a></span> &nbsp; {{ user.get_full_name|default:user.username }} · <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form></div>{% endif %}
+{% if user.is_authenticated %}<nav><a href="{% url 'case_list' %}">Cases</a><a href="{% if LANG == 'ms' %}{% static 'investigations/FORENSIA_Manual_Pengiraan_BM.pdf' %}{% elif LANG == 'id' %}{% static 'investigations/FORENSIA_Manual_Perhitungan_ID.pdf' %}{% else %}{% static 'investigations/FORENSIA_Calculation_Manual_EN.pdf' %}{% endif %}" target="_blank">Manual</a>{% if not DEMO %}<a href="{% url 'eval_tasks' %}">Evaluation tasks</a><a href="{% url 'feedback' %}">Give feedback</a>{% endif %}{% if user.is_staff %}<a href="{% url 'feedback_export' %}">Results (CSV)</a><a href="/admin/">Admin</a>{% endif %}</nav>
+<div class="u"><span class="lang" data-notr><a href="#" onclick="fsSetLang('en');return false">EN</a> | <a href="#" onclick="fsSetLang('ms');return false">BM</a> | <a href="#" onclick="fsSetLang('id');return false">ID</a></span> &nbsp; {% if not DEMO %}{{ user.get_full_name|default:user.username }} · <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form>{% endif %}</div>{% endif %}
 {% if not user.is_authenticated %}<div class="u"><span class="lang" data-notr><a href="#" onclick="fsSetLang('en');return false">EN</a> | <a href="#" onclick="fsSetLang('ms');return false">BM</a> | <a href="#" onclick="fsSetLang('id');return false">ID</a></span></div>{% endif %}</div>
+{% if DEMO %}<div style="background:#fef3c7;color:#78350f;padding:8px 24px;font-size:13px;text-align:center"><b>Read-only demonstration.</b> <span>All names, accounts and reports are fictitious. To analyse your own documents, install FORENSIA on your own computer.</span> <a href="https://github.com/arie-rodzi/forensia" target="_blank" rel="noopener" style="color:#78350f;text-decoration:underline">Source code and installation</a></div>{% endif %}
 <main>{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}
 {% if case %}<div class="tabs">{% with u=request.resolver_match.url_name %}
 <a href="{% url 'case' case.pk %}" class="{% if u == 'case' or u == 'document' %}on{% endif %}"><b>Trace</b> <span class="small">· money flows</span></a>
@@ -46,4 +47,5 @@ label{font-size:12px;color:var(--mut);display:block;margin:8px 0 3px}
 <a class="btn" style="background:#1d4ed8;color:#fff" href="{% url 'export' case.pk 'docx' %}">⬇ Word report</a></span></div>{% endif %}
 {% block content %}{% endblock %}</main>
 <footer style="text-align:center;color:#94a3b8;font-size:11px;padding:18px">FORENSIA — Integrated Financial Forensics and Investigative Intelligence System · <i>Trace. Connect. Investigate.</i> · Powered by FORENSIA</footer>
+{% if DEMO %}<script>document.querySelectorAll('form[method=post]:not([data-demo-ok]) :is(input,select,textarea,button)').forEach(e=>e.disabled=true)</script>{% endif %}
 <script src="{% static 'investigations/i18n.js' %}" data-dict="{% static 'investigations/i18n.json' %}"></script></body></html>

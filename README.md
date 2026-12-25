@@ -7,7 +7,7 @@
 
 FORENSIA is an open-source web application for financial investigators. It turns raw case documents —
 bank statements, transfer lists, police reports, call-detail records and company/OSINT relationship lists — into an
-evidence-weighted money-flow network, flags typologies of concern as **leads for review**, ranks entities for
+evidence-weighted money-flow network, flags patterns of concern as **leads for review**, ranks entities for
 review with an explainable fuzzy multi-criteria model, and produces a court-style expert report (PDF/Word) in
 English, Bahasa Melayu or Bahasa Indonesia.
 
@@ -21,7 +21,7 @@ English, Bahasa Melayu or Bahasa Indonesia.
 | **Trace** (ingestion) | Parses text-based PDF bank statements with running-balance verification, CSV/XLSX statements, Source→Target transfer lists (i2/Gephi format), police reports (PDF/DOCX/TXT, EN/BM), CDR and relationship lists. Fuzzy entity resolution with strict token rules. |
 | **Evidence weighting** | Every transfer carries a confidence μ = data score × identity score; the same transfer seen in two documents is merged and reinforced, μ = 1 − (1 − μ₁)(1 − μ₂). |
 | **Network** | Directed, μ-weighted graph; fuzzy betweenness (edge cost 0.001 − ln μ), PageRank, Louvain communities; 2D/3D, timeline, charts and map views; chart editing and i2/Gephi export. |
-| **Patterns** | 16 typologies: pass-through, fan-in pooling, split transfers (smurfing), structuring, nominee/mule indicators, time-respecting circular flows and layering chains, rapid cash-out, own-account transfers, account in multiple police reports, report corroborated by statement, same person named in several reports, shared identifiers, related-party links, link between a person named in a report and a recipient account holder. |
+| **Patterns** | 16 detectors (typologies and cross-checks between documents): pass-through, fan-in pooling, split transfers (smurfing), structuring, nominee/mule indicators, time-respecting circular flows and layering chains, rapid cash-out, own-account transfers, account in multiple police reports, report corroborated by statement, same person named in several reports, shared identifiers, related-party links, link between a person named in a report and a recipient account holder. |
 | **Risk** | Fuzzy TOPSIS over 8 explainable indicators with linguistic importance (triangular fuzzy numbers) and interactive sensitivity analysis. |
 | **Audit** | Statement reconciliation and a complete action log. |
 | **Evidence** | Exhibit register with SHA-256 fingerprints taken at upload and one-click re-verification (chain of custody). |
@@ -60,6 +60,13 @@ Scale test (synthetic transfer list, timings printed):
 FS_N=100000 FS_M=5000 python manage.py shell -c "exec(open('tools/scale_test.py').read())"
 ```
 
+The `NAME=value python ...` form is for Linux, macOS and Git Bash. In Windows PowerShell set the values first:
+
+```powershell
+$env:FS_N=100000; $env:FS_M=5000
+python manage.py shell -c "exec(open('tools/scale_test.py').read())"
+```
+
 The full validation uses ten seeds at two densities (about 20 s per seed), for example
 `FS_BG=2400 FS_SEEDS=1-10 python manage.py shell -c "exec(open('tools/validate_detectors.py').read())"`.
 `amlworld_test.py` and `amlworld_summary.py` repeat the test on IBM AMLworld (HI-Small, not redistributed here;
@@ -94,6 +101,12 @@ by `tools/make_synthetic_statements.py` and `tools/make_synthetic_reports.py`.
 
 Set `DJANGO_DEBUG=0`, a strong `DJANGO_SECRET_KEY` and `DJANGO_ALLOWED_HOSTS`, serve behind HTTPS, and keep
 `MEDIA_ROOT` (original exhibits) outside the web root. Do not use `init_demo` in production.
+
+## Public read-only demonstration
+
+With `DEMO_READONLY=1` every visitor sees the case of the user *demo* without signing in, and the server refuses every
+upload, change and deletion (`investigations/demo.py`; covered by the tests). Use it only on a separate installation whose
+database holds nothing but the synthetic case (`python manage.py init_demo --force`).
 
 ## Data protection
 

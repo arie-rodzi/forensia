@@ -57,5 +57,5 @@ for label, kw in scen:
         taus.append((tau, order[0] == order0[0]))
     print(f"  {label:34s} tau {tau:.3f}  first {'same' if order[0] == order0[0] else order[0]:26s} "
           f"top five kept {len(set(order[:5]) & set(order0[:5]))}/5  priority changed {moved}{'  (= default)' if is_default else ''}")
-print(f"{len(taus)} changed settings: tau min {min(t for t, _ in taus):.3f}, mean {sum(t for t, _ in taus) / len(taus):.3f}; "
+print(f"{len(scen) - 6} alternative settings, {len(taus)} of which change a score: tau min {min(t for t, _ in taus):.3f}, mean {sum(t for t, _ in taus) / len(taus):.3f}; "
       f"first entity unchanged in {sum(s for _, s in taus)}")

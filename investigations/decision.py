@@ -19,7 +19,7 @@ CRITERIA = [  # key, label, default importance, explanation
     ("sources", "Distinct sources", "M", "Number of distinct parties sending money to the entity"),
     ("reports", "Police-report mentions", "VH", "Times named in police reports (as recipient or other named person)"),
     ("cash", "Cash-out ratio", "M", "Share of incoming money withdrawn in cash"),
-    ("links", "Hidden relationships", "M", "Non-financial links (ownership, family, phone, address, calls)"),
+    ("links", "Non-financial links", "M", "Number of links other than money (ownership, family, phone, address, calls)"),
 ]
 LEVEL_W = {"High": 3, "Medium": 2, "Low": 1}
 

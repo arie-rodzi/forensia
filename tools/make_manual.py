@@ -177,7 +177,7 @@ def content_ms():
         ["Sumber berbeza", "Bilangan pengirim berbeza", "Sederhana"],
         ["Disebut dalam laporan polis", "Bilangan kali dinamakan dalam laporan polis (sebagai penerima atau orang yang dinamakan)", "Sangat tinggi"],
         ["Nisbah pengeluaran tunai", "Tunai keluar / masuk, maksimum 1", "Sederhana"],
-        ["Hubungan tersembunyi", "Bilangan pautan bukan kewangan", "Sederhana"]], [4, 9, 3])
+        ["Pautan bukan kewangan", "Bilangan pautan selain wang", "Sederhana"]], [4, 9, 3])
     P("Kepentingan linguistik ditukar kepada nombor kabur segi tiga (l, m, u):")
     T(["Linguistik", "Sangat rendah", "Rendah", "Sederhana", "Tinggi", "Sangat tinggi"],
       [["(l, m, u)", "(0, 0, 0.25)", "(0, 0.25, 0.5)", "(0.25, 0.5, 0.75)", "(0.5, 0.75, 1)", "(0.75, 1, 1)"]], [2.5, 2.5, 2.5, 2.5, 2.5, 2.5])
@@ -348,7 +348,7 @@ def content_en():
         ["Distinct sources", "Number of distinct senders", "Medium"],
         ["Police-report mentions", "Number of times named in police reports (as recipient or other named person)", "Very high"],
         ["Cash-out ratio", "Cash out / inflow, capped at 1", "Medium"],
-        ["Hidden relationships", "Number of non-financial links", "Medium"]], [4, 9, 3])
+        ["Non-financial links", "Number of links other than money", "Medium"]], [4, 9, 3])
     P("Linguistic importance is converted into triangular fuzzy numbers (l, m, u):")
     T(["Linguistic", "Very low", "Low", "Medium", "High", "Very high"],
       [["(l, m, u)", "(0, 0, 0.25)", "(0, 0.25, 0.5)", "(0.25, 0.5, 0.75)", "(0.5, 0.75, 1)", "(0.75, 1, 1)"]], [2.5, 2.5, 2.5, 2.5, 2.5, 2.5])
@@ -519,7 +519,7 @@ def content_id():
         ["Sumber berbeda", "Jumlah pengirim berbeda", "Sedang"],
         ["Disebut di laporan polisi", "Berapa kali disebut dalam laporan polisi (sebagai penerima atau orang yang disebut)", "Sangat tinggi"],
         ["Rasio penarikan tunai", "Tunai keluar / masuk, maksimum 1", "Sedang"],
-        ["Hubungan tersembunyi", "Jumlah tautan non-keuangan", "Sedang"]], [4, 9, 3])
+        ["Tautan non-keuangan", "Jumlah tautan selain uang", "Sedang"]], [4, 9, 3])
     P("Kepentingan linguistik dikonversi menjadi bilangan fuzzy segitiga (l, m, u):")
     T(["Linguistik", "Sangat rendah", "Rendah", "Sedang", "Tinggi", "Sangat tinggi"],
       [["(l, m, u)", "(0; 0; 0,25)", "(0; 0,25; 0,5)", "(0,25; 0,5; 0,75)", "(0,5; 0,75; 1)", "(0,75; 1; 1)"]], [2.5, 2.5, 2.5, 2.5, 2.5, 2.5])

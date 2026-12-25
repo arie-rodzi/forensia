@@ -3,7 +3,7 @@ from pathlib import Path
 
 from django.contrib.auth.models import User
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 
 from investigations import analysis as A
 from investigations.ingest import ingest
@@ -151,6 +151,33 @@ class EndToEnd(TestCase):
         Transaction.objects.filter(document=doc).update(credit=15000)  # well below the threshold band
         self.assertEqual(codes(), {"shared_id"})
 
+    def _two_statements(self, dates_a, dates_b, amount=9000):
+        """A pays B `amount` on dates_a according to A's statement and on dates_b according to B's; row mu = 0.8."""
+        from investigations.models import Document, Entity, Transaction
+        case = Case.objects.create(name="Merge", owner=self.u)
+        a, b = (Entity.objects.create(case=case, name=n, norm_name=n, kind="person", has_statement=True) for n in ("PERSON A", "PERSON B"))
+        for holder, other, side, dates in ((a, b, "debit", dates_a), (b, a, "credit", dates_b)):
+            doc = Document.objects.create(case=case, kind="statement", filename=f"{holder.name}.pdf", sha256="0" * 64, holder=holder, uploaded_by=self.u)
+            for k, d in enumerate(dates):
+                Transaction.objects.create(document=doc, seq=k, date=d, description="transfer", counterparty=other,
+                                           data_score=0.8, identity_score=1.0, **{side: amount})
+        return A.build_edges(case)
+
+    def test_repeated_equal_transfers_are_not_over_corroborated(self):
+        """A document supports a merged transfer only once, whatever the number of equal transfers."""
+        from datetime import date
+        d = lambda *days: [date(2025, 1, x) for x in days]
+        self.assertEqual([(e["support"], e["mu"]) for e in self._two_statements(d(2, 2, 2), d(2, 2, 2))], [(2, 0.96)] * 3)
+        self.assertEqual([(e["date"].day, e["support"]) for e in self._two_statements(d(2, 3, 4), d(4, 3, 2))], [(2, 2), (3, 2), (4, 2)])
+        self.assertEqual([e["support"] for e in self._two_statements(d(2, 2, 2), d(2))], [2, 1, 1])
+
+    def test_transfer_pattern_confidence_is_the_weakest_transfer(self):
+        r = A.full_analysis(self.case)
+        mu = {e["id"]: e["mu"] for e in r["edges"]}
+        for f in r["findings"]:
+            if f["edges"] and f["code"] != "related_party":  # that rule also uses the credibility of the links
+                self.assertAlmostEqual(f["mu"], min(mu[i] for i in f["edges"]), places=2, msg=f["pattern"])
+
     def test_layering_not_crowded_out_by_hub(self):
         """A hub with many chains must not hide the chain of another originator."""
         rows = ["Source_Label,Target_Label,Amount,Transaction_Date,Narrative"]
@@ -162,3 +189,52 @@ class EndToEnd(TestCase):
         ingest(case, SimpleUploadedFile("t.csv", "\n".join(rows).encode()), self.u)
         found = [f["entity_names"] for f in A.full_analysis(case)["findings"] if f["code"] == "layering"]
         self.assertTrue(any("OTHER ORIGIN" in n for n in found))
+
+
+@override_settings(DEMO_READONLY=True)
+class ReadOnlyDemo(TestCase):
+    """The public demonstration: open without signing in, and no request can change the database."""
+    @classmethod
+    def setUpTestData(cls):
+        cls.u = User.objects.create_user("demo", password="x" * 12)
+        cls.case = Case.objects.create(name="Demo", owner=cls.u)
+        cls.other = Case.objects.create(name="Private", owner=User.objects.create_user("someone", password="y" * 12))
+        for f in sorted(SAMPLES.glob("*.pdf")) + sorted(SAMPLES.glob("*.docx")) + sorted(SAMPLES.glob("*.csv")):
+            ingest(cls.case, SimpleUploadedFile(f.name, f.read_bytes()), cls.u)
+
+    def snapshot(self):
+        from django.apps import apps
+        models = list(apps.get_app_config("investigations").get_models()) + [User]
+        return {m.__name__: list(m.objects.order_by("pk").values()) for m in models}
+
+    def test_pages_open_without_sign_in(self):
+        before, base = self.snapshot(), f"/case/{self.case.pk}/"
+        self.assertContains(self.client.get("/"), "Read-only demonstration")
+        for p in ("", "graph/", "findings/", "entities/", "audit/", "risk/", "risk/?patterns=L", "evidence/", "legal/?j=ID",
+                  "graph.json", "export/xlsx/", "export/edges/", "export/docx/", "export/pdf/", "export/pdf/"):
+            self.assertEqual(self.client.get(base + p).status_code, 200, p)
+        self.assertEqual(self.client.get(base + "export/other/").status_code, 404)
+        self.assertNotContains(self.client.get(base), 'type="file"')
+        self.assertContains(self.client.post(base + "evidence/", {"verify": "1"}), "intact")
+        self.assertEqual(self.client.get(f"/case/{self.other.pk}/").status_code, 403)
+        self.assertEqual(self.client.get(f"/case/{self.other.pk}/export/pdf/").status_code, 403)
+        self.assertNotIn("sessionid", self.client.cookies)
+        self.assertEqual(self.snapshot(), before)
+
+    def test_every_write_is_refused(self):
+        before = self.snapshot()
+        doc, ent, link = self.case.documents.first(), self.case.entities.first(), self.case.links.first()
+        base = f"/case/{self.case.pk}/"
+        for p in ("/", base, f"{base}document/{doc.pk}/", base + "entities/", base + "graph/layout/", base + "graph/entity/",
+                  f"{base}graph/entity/{ent.pk}/", base + "graph/link/", f"{base}graph/link/{link.pk}/", base + "risk/",
+                  base + "export/pdf/"):
+            for method in ("post", "put", "patch", "delete"):
+                self.assertEqual(getattr(self.client, method)(p, {"delete": "1"}, content_type="application/json").status_code, 403, p)
+        f = SimpleUploadedFile("a.csv", b"x")
+        self.assertEqual(self.client.post(base, {"file": f}).status_code, 403)
+        for p in ("/admin/", "/admin/login/", "/evaluation/feedback/", "/evaluation/export.csv"):
+            self.assertEqual(self.client.get(p).status_code, 404, p)
+            self.assertEqual(self.client.post(p, {"username": "demo", "password": "x" * 12}).status_code, 404, p)
+        self.assertEqual(self.client.post("/login/", {"username": "demo", "password": "x" * 12}).status_code, 302)
+        self.assertNotIn("sessionid", self.client.cookies)
+        self.assertEqual(self.snapshot(), before)

@@ -119,7 +119,7 @@
 "review match": "semak padanan",
 "review": "semak",
 "aliases:": "alias:",
-"Confidence μ = minimum fuzzy membership of the transfers forming the pattern (transfer μ = data score × identity score, reinforced when evidenced by two documents). These are": "Keyakinan μ = keahlian kabur minimum bagi pindahan yang membentuk corak (μ pindahan = skor data × skor identiti, dikuatkan jika disokong dua dokumen). Ini ialah",
+"Confidence μ = minimum fuzzy membership of the transfers or links forming the pattern (transfer μ = data score × identity score, reinforced when evidenced by two documents). These are": "Keyakinan μ = keahlian kabur minimum bagi pindahan atau pautan yang membentuk corak (μ pindahan = skor data × skor identiti, dikuatkan jika disokong dua dokumen). Ini ialah",
 "leads": "petunjuk",
 "for further investigation, not conclusions.": "untuk siasatan lanjut, bukan kesimpulan.",
 "Show in graph →": "Papar dalam graf →",
@@ -370,7 +370,7 @@
 "Distinct sources": "Sumber berbeza",
 "Police-report mentions": "Disebut dalam laporan polis",
 "Cash-out ratio": "Nisbah pengeluaran tunai",
-"Hidden relationships": "Hubungan tersembunyi",
+"Non-financial links": "Pautan bukan kewangan",
 "FORENSIA Audit — forensic accounting & audit trail": "FORENSIA Audit — perakaunan forensik & jejak audit",
 "Account holder": "Pemegang akaun",
 "Bank / account": "Bank / akaun",
@@ -686,7 +686,12 @@
 "Offences are suggested from the detected patterns. Provisions were checked against public sources in December 2026 (incl. AMLA amendments in force 1 March 2026, Penal Code s.424A–424D, Indonesia’s new KUHP in force 2 January 2026). Items marked “verify” and all charging decisions must be confirmed with the prosecutor or legal adviser against the official text.": "Kesalahan dicadangkan berdasarkan corak yang dikesan. Peruntukan telah disemak dengan sumber awam pada Disember 2026 (termasuk pindaan AMLA berkuat kuasa 1 Mac 2026, Kanun Keseksaan s.424A–424D, KUHP baharu Indonesia berkuat kuasa 2 Januari 2026). Perkara bertanda “sahkan” dan semua keputusan pertuduhan mesti disahkan bersama pendakwa raya atau penasihat undang-undang berdasarkan teks rasmi.",
 "Amount (RM)": "Amaun (RM)",
 "Times named in police reports (as recipient or other named person)": "Bilangan kali dinamakan dalam laporan polis (sebagai penerima atau orang yang dinamakan)",
-"Trace how the person named in the police reports is connected to the mule account holder (calls / phones).": "Kesan bagaimana orang yang dinamakan dalam laporan polis berhubung dengan pemegang akaun keldai (panggilan / telefon)."
+"Trace how the person named in the police reports is connected to the mule account holder (calls / phones).": "Kesan bagaimana orang yang dinamakan dalam laporan polis berhubung dengan pemegang akaun keldai (panggilan / telefon).",
+"Read-only demonstration.": "Demonstrasi baca sahaja.",
+"All names, accounts and reports are fictitious. To analyse your own documents, install FORENSIA on your own computer.": "Semua nama, akaun dan laporan adalah rekaan. Untuk menganalisis dokumen anda sendiri, pasang FORENSIA pada komputer anda.",
+"Source code and installation": "Kod sumber dan pemasangan",
+"Uploading is switched off in this demonstration. Please do not send real case documents to it.": "Muat naik ditutup dalam demonstrasi ini. Jangan hantar dokumen kes sebenar ke sini.",
+"This is a read-only demonstration. Install FORENSIA on your own computer to upload documents or change a case.": "Ini demonstrasi baca sahaja. Pasang FORENSIA pada komputer anda untuk memuat naik dokumen atau mengubah kes."
 },
 "id": {
 "Cases": "Kasus",
@@ -807,7 +812,7 @@
 "review match": "tinjau kecocokan",
 "review": "tinjau",
 "aliases:": "alias:",
-"Confidence μ = minimum fuzzy membership of the transfers forming the pattern (transfer μ = data score × identity score, reinforced when evidenced by two documents). These are": "Keyakinan μ = keanggotaan fuzzy minimum dari transfer yang membentuk pola (μ transfer = skor data × skor identitas, diperkuat bila dibuktikan dua dokumen). Ini adalah",
+"Confidence μ = minimum fuzzy membership of the transfers or links forming the pattern (transfer μ = data score × identity score, reinforced when evidenced by two documents). These are": "Keyakinan μ = keanggotaan fuzzy minimum dari transfer atau tautan yang membentuk pola (μ transfer = skor data × skor identitas, diperkuat bila dibuktikan dua dokumen). Ini adalah",
 "leads": "petunjuk",
 "for further investigation, not conclusions.": "untuk investigasi lanjutan, bukan kesimpulan.",
 "Show in graph →": "Tampilkan di grafik →",
@@ -1058,7 +1063,7 @@
 "Distinct sources": "Sumber berbeda",
 "Police-report mentions": "Disebut di laporan polisi",
 "Cash-out ratio": "Rasio penarikan tunai",
-"Hidden relationships": "Hubungan tersembunyi",
+"Non-financial links": "Tautan non-keuangan",
 "FORENSIA Audit — forensic accounting & audit trail": "FORENSIA Audit — akuntansi forensik & jejak audit",
 "Account holder": "Pemilik rekening",
 "Bank / account": "Bank / rekening",
@@ -1374,7 +1379,12 @@
 "Offences are suggested from the detected patterns. Provisions were checked against public sources in December 2026 (incl. AMLA amendments in force 1 March 2026, Penal Code s.424A–424D, Indonesia’s new KUHP in force 2 January 2026). Items marked “verify” and all charging decisions must be confirmed with the prosecutor or legal adviser against the official text.": "Tindak pidana disarankan berdasarkan pola yang terdeteksi. Ketentuan telah diperiksa terhadap sumber publik pada Desember 2026 (termasuk amandemen AMLA berlaku 1 Maret 2026, Penal Code s.424A–424D, KUHP baru Indonesia berlaku 2 Januari 2026). Butir bertanda “verifikasi” dan semua keputusan dakwaan harus dikonfirmasi dengan penuntut umum atau penasihat hukum berdasarkan teks resmi.",
 "Amount (RM)": "Jumlah (RM)",
 "Times named in police reports (as recipient or other named person)": "Berapa kali disebut dalam laporan polisi (sebagai penerima atau orang yang disebut)",
-"Trace how the person named in the police reports is connected to the mule account holder (calls / phones).": "Telusuri bagaimana orang yang disebut dalam laporan polisi terhubung dengan pemilik rekening penampung (panggilan / telepon)."
+"Trace how the person named in the police reports is connected to the mule account holder (calls / phones).": "Telusuri bagaimana orang yang disebut dalam laporan polisi terhubung dengan pemilik rekening penampung (panggilan / telepon).",
+"Read-only demonstration.": "Demonstrasi hanya baca.",
+"All names, accounts and reports are fictitious. To analyse your own documents, install FORENSIA on your own computer.": "Semua nama, rekening, dan laporan adalah fiktif. Untuk menganalisis dokumen Anda sendiri, pasang FORENSIA di komputer Anda.",
+"Source code and installation": "Kode sumber dan pemasangan",
+"Uploading is switched off in this demonstration. Please do not send real case documents to it.": "Unggah dinonaktifkan dalam demonstrasi ini. Jangan kirim dokumen kasus yang sebenarnya ke sini.",
+"This is a read-only demonstration. Install FORENSIA on your own computer to upload documents or change a case.": "Ini demonstrasi hanya baca. Pasang FORENSIA di komputer Anda untuk mengunggah dokumen atau mengubah kasus."
 },
 "rules": {
 "ms": [
@@ -1487,8 +1497,8 @@
 "Lihat semua $1 dapatan →"
 ],
 [
-"^Confidence μ = ([\\d.]+) \\(weakest supporting transfer\\)\\.$",
-"Keyakinan μ = $1 (pindahan sokongan paling lemah)."
+"^Confidence μ = ([\\d.]+) \\(weakest supporting record\\)\\.$",
+"Keyakinan μ = $1 (rekod sokongan paling lemah)."
 ],
 [
 "^(\\d+) of (\\d+) transfers are evidenced by a single document\\.$",
@@ -1629,8 +1639,8 @@
 "Lihat semua $1 temuan →"
 ],
 [
-"^Confidence μ = ([\\d.]+) \\(weakest supporting transfer\\)\\.$",
-"Keyakinan μ = $1 (transfer pendukung terlemah)."
+"^Confidence μ = ([\\d.]+) \\(weakest supporting record\\)\\.$",
+"Keyakinan μ = $1 (catatan pendukung terlemah)."
 ],
 [
 "^(\\d+) of (\\d+) transfers are evidenced by a single document\\.$",

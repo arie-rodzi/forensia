@@ -4,8 +4,9 @@ Every transfer is a directed, time-stamped edge (u -> v, amount, date, mu). mu i
 membership degree = data confidence (running-balance check / source type) x identity confidence (entity match).
 A transfer evidenced by two independent documents (e.g. debit in A's statement and credit in B's, or a police
 report and a statement) is merged and its membership reinforced with the probabilistic sum
-mu = 1 - (1 - mu1)(1 - mu2). The confidence of a detected pattern is the minimum membership of its edges
-(Goedel t-norm; conservative).
+mu = 1 - (1 - mu1)(1 - mu2). One document can support a merged transfer only once, so equal transfers repeated
+within a document stay separate. The confidence of a pattern built on transfers is the minimum membership of its
+edges (Goedel t-norm; conservative); patterns built on identifiers or relationships are explained in docs/parameters.md.
 """
 import math
 from collections import defaultdict
@@ -55,12 +56,15 @@ def build_edges(case):
         for i, a in enumerate(group):
             if i in used:
                 continue
-            for j in range(i + 1, len(group)):
+            first, sources = a["date"], {a["source"]}
+            # nearest date first, so that repeated equal transfers are paired with their own counterpart
+            for j in sorted(range(i + 1, len(group)), key=lambda j: abs((first - group[j]["date"]).days)):
                 b = group[j]
-                if j in used or a["source"] == b["source"]:
+                if j in used or b["source"] in sources:
                     continue
                 tol = 3 if "report" in a["kinds"] | b["kinds"] else 2
-                if abs((a["date"] - b["date"]).days) <= tol:
+                if abs((first - b["date"]).days) <= tol:
+                    sources.add(b["source"])
                     a = dict(a, mu=round(1 - (1 - a["mu"]) * (1 - b["mu"]), 3), tx=a["tx"] + b["tx"],
                              support=a["support"] + 1, date=min(a["date"], b["date"]), kinds=a["kinds"] | b["kinds"])
                     used.add(j)
@@ -298,7 +302,7 @@ def detect_patterns(case, entities, edges, G):
             es = [e for e in into[i] if e["doc"] in docs or "report" in e["kinds"]]
             add("Account named in multiple police reports", "multi_report", [i] + sorted({e["u"] for e in es}),
                 [e["id"] for e in es], f"Named as recipient in {len(docs)} separate police reports "
-                f"(total claimed {RM(sum(e['amount'] for e in es))})", max([e["mu"] for e in es] + [0.6]))
+                f"(total claimed {RM(sum(e['amount'] for e in es))})", min((e["mu"] for e in es), default=0.6))
 
     # 10b. Same suspect named in several police reports (linked by name, phone or account)
     sus = defaultdict(set)
@@ -451,7 +455,7 @@ def _temporal_paths(src, out_of, max_hops=6):
 BACKGROUND_THRESHOLD = 15000  # transactions; larger cases are analysed in a background thread
 
 
-ENGINE_VERSION = "2026.12.25c"  # bump when detection logic or wording changes (invalidates cached analyses)
+ENGINE_VERSION = "2026.12.25d"  # bump when detection logic or wording changes (invalidates cached analyses)
 
 
 def _key(case):

@@ -72,7 +72,7 @@ def _limitation(f, edges, lang="en"):
         return T("Based on identifiers extracted from documents; not a money-flow measurement.", lang)
     single = sum(e["support"] < 2 for e in es)
     claims = sum("report" in e["kinds"] and e["support"] < 2 for e in es)
-    parts = [f"Confidence μ = {f['mu']} (weakest supporting transfer)."]
+    parts = [f"Confidence μ = {f['mu']} (weakest supporting record)."]
     if single:
         parts.append(f"{single} of {len(es)} transfers are evidenced by a single document.")
     if claims:

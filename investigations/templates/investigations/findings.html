@@ -1,6 +1,6 @@
 {% extends "investigations/base.html" %}{% load fs_extras %}{% block title %}Detected patterns{% endblock %}{% block content %}
 <h1>Detected patterns</h1>
-<p class="sub">Confidence μ = minimum fuzzy membership of the transfers forming the pattern (transfer μ = data score × identity score, reinforced when evidenced by two documents). These are <b>leads</b> for further investigation, not conclusions.</p>
+<p class="sub">Confidence μ = minimum fuzzy membership of the transfers or links forming the pattern (transfer μ = data score × identity score, reinforced when evidenced by two documents). These are <b>leads</b> for further investigation, not conclusions.</p>
 {% for f in findings %}<div class="card" style="margin-bottom:10px">
 <div style="display:flex;gap:10px;align-items:center"><span class="b {{ f.level }}">{{ f.level|t:LANG }}</span><b style="font-size:15px">{{ f.pattern|t:LANG }}</b><span class="mut">μ = <span class="mu">{{ f.mu }}</span></span>
 <a class="small" style="margin-left:auto" href="{% url 'graph' case.pk %}?pattern={{ forloop.counter0 }}">Show in graph →</a></div>

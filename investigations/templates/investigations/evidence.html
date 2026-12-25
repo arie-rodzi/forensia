@@ -1,7 +1,7 @@
 {% extends "investigations/base.html" %}{% load fs_extras %}{% block title %}Evidence{% endblock %}{% block content %}
 <h1>FORENSIA Evidence — exhibit register</h1>
 <p class="sub">Every uploaded document is an exhibit with a SHA-256 fingerprint taken at upload. Re-verify at any time to show the files have not changed (chain of custody).</p>
-<form method="post" style="margin-bottom:10px">{% csrf_token %}<button class="btn" name="verify" value="1">Verify integrity of all exhibits</button>
+<form method="post" data-demo-ok style="margin-bottom:10px">{% csrf_token %}<button class="btn" name="verify" value="1">Verify integrity of all exhibits</button>
 <a class="btn l" href="?format=csv">Download exhibit register (CSV)</a></form>
 <div class="card" style="padding:0;overflow:auto"><table>
 <tr><th>Exhibit</th><th>Document</th><th>Type</th><th>Holder / complainant</th><th>SHA-256</th><th>Uploaded</th>{% if checked %}<th>Integrity</th>{% endif %}</tr>

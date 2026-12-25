@@ -20,13 +20,13 @@
 <td class="mu">{{ f.mu }}</td><td><span class="b {{ f.level }}">{{ f.level|t:LANG }}</span></td></tr>
 {% empty %}<tr><td colspan="4" class="mut">No patterns detected.</td></tr>{% endfor %}</table></div>
 <p class="small"><a class="btn l" href="{% url 'export' case.pk 'pdf' %}">Download full report (PDF)</a></p>{% if res.findings|length > 8 %}<p><a href="{% url 'findings' case.pk %}">See all {{ res.findings|length }} findings →</a></p>{% endif %}</div>
-<div><h2>Upload documents</h2><div class="card"><form method="post" enctype="multipart/form-data">{% csrf_token %}
+<div>{% if DEMO %}<h2>Upload documents</h2><div class="card"><p class="small mut" style="margin:0">Uploading is switched off in this demonstration. Please do not send real case documents to it.</p></div>{% else %}<h2>Upload documents</h2><div class="card"><form method="post" enctype="multipart/form-data">{% csrf_token %}
 <div class="drop"><input type="file" name="file" multiple accept=".pdf,.csv,.xlsx,.docx,.txt" required style="border:0;background:none">
 <div class="small mut" style="margin-top:6px">Bank statements (PDF/CSV/XLSX), transfer lists, relationship lists (Maltego/registry) and call records (CSV/XLSX), police reports (PDF/DOCX/TXT) · max 20 MB each</div></div>
 <label>Document type</label><select name="kind"><option value="auto">Detect automatically</option><option value="statement">Bank statement</option><option value="edgelist">Transfer list (Source → Target)</option><option value="report">Police report</option><option value="relations">Relationship list (Entity_1 – Relationship – Entity_2)</option><option value="cdr">Call records (caller – callee)</option></select>
 <label>Account holder name (optional — if it cannot be read from the statement)</label><input name="holder_name">
 <p><button class="btn">Upload &amp; analyse</button></p></form>
-<p class="small mut">Every statement row is checked against the <b>running balance</b> (previous balance + credit − debit = balance). Original files are kept with a SHA-256 fingerprint for evidential integrity.</p></div>
+<p class="small mut">Every statement row is checked against the <b>running balance</b> (previous balance + credit − debit = balance). Original files are kept with a SHA-256 fingerprint for evidential integrity.</p></div>{% endif %}
 <h2>Reports &amp; export</h2><div class="card"><a class="btn" href="{% url 'export' case.pk 'pdf' %}">PDF report</a>
 <a class="btn" href="{% url 'export' case.pk 'docx' %}">Word report</a>
 <a class="btn l" href="{% url 'export' case.pk 'xlsx' %}">Excel data</a>

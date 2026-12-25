@@ -1,6 +1,6 @@
 # Parameters of the analysis engine
 
-This table lists the numerical settings of the analysis engine (version 2026.12.25c). “Judgement” means that the authors chose the value as a working default; it was not fitted to labelled cases and should not be read as a legal or regulatory standard. “Definition” means that the rule only restates what is being looked for.
+This table lists the numerical settings of the analysis engine (version 2026.12.25d). “Judgement” means that the authors chose the value as a working default; it was not fitted to labelled cases and should not be read as a legal or regulatory standard. “Definition” means that the rule only restates what is being looked for.
 
 ## Evidence scores (μ = d × s)
 
@@ -11,7 +11,7 @@ This table lists the numerical settings of the analysis engine (version 2026.12.
 | Data score d, police-report claim | 0.60 | Judgement | 0.4–0.8 (a) |
 | Name match accepted | score ≥ 0.85 (≥ 0.90 for an account holder); marked for manual review below 0.92 | Judgement | No |
 | Identity factor, party known only from a transaction description | 0.80 | Judgement | 0.6–1.0 (a) |
-| Merging of the same transfer seen in two documents | same parties and amount; dates at most 2 days apart, 3 if a police report is involved | Judgement | No |
+| Merging of the same transfer seen in two documents | same parties and amount; dates at most 2 days apart, 3 if a police report is involved; each document supports a merged transfer once | Judgement | No |
 
 ## Typology rules
 
@@ -24,22 +24,22 @@ This table lists the numerical settings of the analysis engine (version 2026.12.
 | 5. Nominee or mule indicators | person with ≥ 2 sources who sends out ≥ 80% or withdraws ≥ 50% in cash of the money received; statement on file | Judgement | No |
 | 6. Person receiving from multiple sources | person with ≥ 2 sources and no statement on file; level at most Medium | Judgement | No |
 | 7. Circular flow | money returns to its origin in date order within 60 days; at most 6 parties (4 when the network has 20,000 links or more) | Judgement; the number of parties is a computing limit | No; the default was run on AMLworld |
-| 8. Layering | date-ordered chain of 3–6 transfers from a main originator to a person or to cash; level at most Medium | Judgement | 2–4 as the minimum (b) |
+| 8. Layering | date-ordered chain of 3–6 transfers from a main originator to a person or to cash; no limit on the duration or on differences in amount; only the chain with the fewest transfers is kept for each pair of originator and destination; level at most Medium | Judgement | 2–4 as the minimum (b) |
 | 9. Rapid cash-out | ≥ 50% of a credit of ≥ RM 50,000 withdrawn in cash within 2 days | Judgement | No |
 | 10. Own-account transfers | any transfer between accounts of one entity; level at most Medium | Definition | – |
-| 11. Account in several police reports | recipient in ≥ 2 reports | Definition | – |
+| 11. Account in several police reports | recipient in ≥ 2 reports; μ is the lowest of the transfers received, or 0.60 if none was extracted | Definition | – |
 | 12. Report corroborated by a statement | the same transfer in a police report and in another document | Definition | – |
 | 13. Person named in several reports | ≥ 2 reports; μ fixed at 0.90 | Judgement | No |
 | 14. Shared identifier | the same identity, phone or account number on ≥ 2 entities; μ fixed at 0.90 | Judgement | No |
-| 15. Related-party payment | payer and payee joined by ≤ 3 non-financial links | Judgement | No |
-| 16. Named person linked to a recipient | joined by ≤ 4 non-financial links | Judgement | No |
+| 15. Related-party payment | payer and payee joined by ≤ 3 non-financial links; μ is the lower of the weakest transfer and the product of the link scores | Judgement | No |
+| 16. Named person linked to a recipient | joined by ≤ 4 non-financial links; μ is the product of the link scores | Judgement | No |
 
 ## Alert levels and review priorities
 
 | Setting | Value | Basis | Range tested |
 |---|---|---|---|
 | Alert level | High: μ ≥ 0.85; Medium: μ ≥ 0.60; otherwise Low | Judgement | 0.75–0.95; 0.4–0.8 (a) |
-| Weight of an alert in “pattern severity” | High 3, Medium 2, Low 1, each multiplied by μ | Judgement | (1,1,1), (4,2,1), (5,3,1) (a) |
+| Weight of an alert in “pattern severity” | High 3, Medium 2, Low 1, each multiplied by μ; added for every party to the alert, payers included | Judgement | (1,1,1), (4,2,1), (5,3,1) (a) |
 | Default importance of the criteria | Very high: pattern severity, police-report mentions. High: fuzzy betweenness, pass-through ratio. Medium: volume, distinct sources, cash-out ratio, non-financial links | Judgement; can be changed in the interface | all five levels of each criterion (c) |
 | Fuzzy numbers of the importance levels | Very low (0, 0, 0.25); Low (0, 0.25, 0.5); Medium (0.25, 0.5, 0.75); High (0.5, 0.75, 1); Very high (0.75, 1, 1) | Evenly spaced five-level scale | No |
 | Priority cut-offs | Priority 1: CC ≥ 0.45; Priority 2: CC ≥ 0.30; otherwise Priority 3 | Judgement | Compared with labelled data, not varied (b) |
@@ -61,5 +61,7 @@ This table lists the numerical settings of the analysis engine (version 2026.12.
 (b) 1,000 matched pairs of accounts from IBM AMLworld HI-Small (tools/threshold_test.py; results in docs/threshold_results.txt).
 
 (c) 40 scenarios on the synthetic case (tools/sensitivity.py).
+
+Unless a row says otherwise, the μ of a pattern is the lowest μ of its transfers. Records carry a date but no time, so transfers on the same day are accepted in either order.
 
 Settings marked “No” have not been tested. Users who change a setting should state the value with their results.

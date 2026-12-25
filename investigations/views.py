@@ -3,6 +3,7 @@ import io
 import json
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
@@ -43,6 +44,8 @@ def _analysis(request, case):
 
 
 def _audit(request, case, action, detail=""):
+    if settings.DEMO_READONLY:  # visitors of the public demonstration are not logged
+        return
     AuditLog.objects.create(user=request.user, case=case, action=action, detail=detail[:300])
 
 
