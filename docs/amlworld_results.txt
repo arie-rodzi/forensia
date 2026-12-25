@@ -1,0 +1,55 @@
+AMLworld HI-Small, FORENSIA engine 2026.12.25c, 25 December 2026
+Input: HI-Small_Trans.csv, 5,078,345 transactions, SHA-256 b19d39f515523373f991b689c07e11e7b0b95c17a2c27a87d91584ae16c5b040
+(copy at huggingface.co/datasets/bbfizp/AMLSim-HI-Small). Made with tools/amlworld_test.py and tools/amlworld_summary.py.
+
+1000 matched pairs; transactions per case: median 93, max 713; analysis median 0.12 s, max 1.05 s
+
+1. Seeds that are the subject of an alert (%): laundering / control, difference (95% CI), exact McNemar p
+  FORENSIA  pooling       21.9 /  11.1   +10.8 (+7.8, +13.8)   p=2.6e-12
+  FORENSIA  smurfing       5.4 /   4.6    +0.8 (-0.8, +2.3)   p=0.37
+  FORENSIA  passthrough   15.3 /   8.0    +7.3 (+4.8, +9.9)   p=5.8e-08
+  FORENSIA  circular      10.9 /   3.9    +7.0 (+4.8, +9.1)   p=1e-09
+  FORENSIA  layering      46.9 /  43.8    +3.1 (-0.4, +6.5)   p=0.085
+  FORENSIA  any           65.4 /  52.9   +12.5 (+9.1, +15.7)   p=5.9e-13
+  no dates  pooling       21.9 /  11.1   +10.8 (+7.8, +13.8)   p=2.6e-12
+  no dates  smurfing       7.0 /   5.6    +1.4 (-0.4, +3.1)   p=0.14
+  no dates  passthrough   24.3 /  15.7    +8.6 (+5.4, +11.7)   p=3.1e-07
+  no dates  circular      11.0 /   3.9    +7.1 (+4.9, +9.3)   p=6.8e-10
+  no dates  layering      54.8 /  48.3    +6.5 (+3.2, +9.8)   p=0.00017
+  no dates  any           70.1 /  56.8   +13.3 (+10.1, +16.6)   p=6.5e-15
+
+2. Labelled share of transactions in alerts vs outside them, laundering-seed cases
+  all transactions: 5771/120518 = 4.79%
+  pooling      inside 2868/22396 = 12.81%  outside  2.96%  ratio 4.33 (3.87, 4.80)  covers 50% of labelled
+  smurfing     inside 473/4806 =  9.84%  outside  4.58%  ratio 2.15 (1.78, 2.57)  covers 8% of labelled
+  passthrough  inside 1485/18770 =  7.91%  outside  4.21%  ratio 1.88 (1.57, 2.26)  covers 26% of labelled
+  circular     inside 267/630 = 42.38%  outside  4.59%  ratio 9.23 (6.08, 11.64)  covers 5% of labelled
+  layering     inside 627/3109 = 20.17%  outside  4.38%  ratio 4.60 (3.97, 5.31)  covers 11% of labelled
+  any          inside 4205/43525 =  9.66%  outside  2.03%  ratio 4.75 (4.23, 5.35)  covers 73% of labelled
+
+3. Within-case AUC for accounts with a labelled transaction, laundering-seed cases
+  priority                 0.825 (0.813, 0.835)  n=983
+  fuzzy_betweenness        0.717 (0.706, 0.729)  n=983
+  undirected_betweenness   0.780 (0.769, 0.790)  n=983
+  volume                   0.718 (0.707, 0.729)  n=983
+  degree                   0.779 (0.770, 0.789)  n=983
+  priority minus undirected betweenness: +0.045 (+0.037, +0.053)
+
+=== Without the seed account and its transactions (added check)
+
+2. Labelled share of transactions in alerts vs outside them, laundering-seed cases
+  all transactions: 4210/94051 = 4.48%
+  pooling      inside 2201/16245 = 13.55%  outside  2.58%  ratio 5.25 (4.62, 5.99)  covers 52% of labelled
+  smurfing     inside 385/3742 = 10.29%  outside  4.24%  ratio 2.43 (1.97, 2.97)  covers 9% of labelled
+  passthrough  inside 1013/12840 =  7.89%  outside  3.94%  ratio 2.00 (1.61, 2.49)  covers 24% of labelled
+  circular     inside 156/369 = 42.28%  outside  4.33%  ratio 9.77 (5.07, 13.21)  covers 4% of labelled
+  layering     inside 254/1634 = 15.54%  outside  4.28%  ratio 3.63 (2.71, 4.57)  covers 6% of labelled
+  any          inside 3059/31278 =  9.78%  outside  1.83%  ratio 5.33 (4.65, 6.10)  covers 73% of labelled
+
+3. Within-case AUC for accounts with a labelled transaction, laundering-seed cases
+  priority                 0.699 (0.679, 0.719)  n=369
+  fuzzy_betweenness        0.641 (0.625, 0.659)  n=369
+  undirected_betweenness   0.641 (0.625, 0.658)  n=369
+  volume                   0.641 (0.622, 0.659)  n=369
+  degree                   0.637 (0.618, 0.655)  n=369
+  priority minus undirected betweenness: +0.058 (+0.042, +0.075)
